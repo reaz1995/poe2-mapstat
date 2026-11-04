@@ -1,4 +1,2 @@
-- Layouts: a map screenshot that doesn't overlap the instance's outline yet is no longer left only in "pieces": it
-  becomes its own part of the outline (`<seed>_2.png` and on) and joins the rest when a later screenshot links them
-- Layouts, Make graph: the outlines are sorted into the zone's base layouts by the shape of their map (turned and
-  mirrored ones too) and each base layout gets its own graph, instead of all layouts mixed in one
+- Overlays: the fonts have the right size from the start (they were small until the first zone change, e.g. when the
+  app started in the hideout); the timer overlay's size follows its width, the height fits the lines

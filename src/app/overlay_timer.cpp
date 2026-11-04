@@ -440,10 +440,10 @@ void saveOverlayPos() {
     anchorSave(hOverlay, kOvSec);
 }
 
-// size changed: scale = what fits both width and height, rounded corners follow the size
+// size changed: the scale comes from the width alone (the height follows the lines shown, which change from zone
+// to zone, so a scale taken from it was wrong until the next refit), rounded corners follow the size
 static void overlayResized(int w, int h) {
-    double sc = std::min((double)w / kOvW, (double)h / ovHeight(1.0, gOvRecords));
-    sc = std::clamp(sc, 0.6, 3.0);
+    double sc = std::clamp((double)w / kOvW, 0.6, 3.0);
     if (std::abs(sc - gOvScale) > 0.01 || !fOvHead) {
         gOvScale = sc;
         ovFonts(sc);
@@ -552,9 +552,16 @@ static LRESULT CALLBACK OverlayProc(HWND h, UINT msg, WPARAM wp, LPARAM lp) {
         case WM_ENTERSIZEMOVE:
             dragStart(h);
             return 0;
-        case WM_EXITSIZEMOVE:
+        case WM_EXITSIZEMOVE: {  // resized: the size the scale it ended at needs (an odd height would shrink it later)
+            RECT wr;
+            GetWindowRect(h, &wr);
+            int w = (int)(gOvScale * kOvW + 0.5);
+            if (wr.right - wr.left != w || wr.bottom - wr.top != ovHeight(gOvScale, gOvRecords))
+                SetWindowPos(h, nullptr, 0, 0, w, ovHeight(gOvScale, gOvRecords),
+                             SWP_NOMOVE | SWP_NOZORDER | SWP_NOACTIVATE);
             saveOverlayPos();
             return 0;
+        }
         case WM_MOVING:
             snapOverlay(h, (RECT*)lp);
             return TRUE;
@@ -604,6 +611,10 @@ void showOverlay(bool on) {
         DWMNCRENDERINGPOLICY ncr = DWMNCRP_DISABLED;  // no DWM frame/shadow around the overlay
         DwmSetWindowAttribute(hOverlay, DWMWA_NCRENDERING_POLICY, &ncr, sizeof ncr);
         overlayResized(w, h);
+        // the saved height may be from other lines (a zone with the exp lines, a height dragged smaller): the scale
+        // comes from the width, the height fits the lines shown now, so the fonts are right from the start
+        ovSyncFooter();
+        ovFitHeight();
     }
     updateOverlayVisibility();
     if (hOverlayChk) InvalidateRect(hOverlayChk, nullptr, FALSE);
