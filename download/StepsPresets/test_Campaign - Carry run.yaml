@@ -1,0 +1,287 @@
+# Poe2 | MapStat - carry run: a carry takes a leecher through Acts 1-6
+# "Follow" = the leecher follows the carry through the zone. "Gate skip" = the leecher waits, the carry clears
+# the zone and opens the way. "Exp zone" = the leecher stays in to level. "Level" = the leecher's level when done.
+# "+ Act N" ... "+": a section, double-click it in the editor to fold / unfold.
+# Test version with waypoint icons ([Art/...dds] paths): import them in Options > Imports > Import icons.
+
++ Act 1
+The Grelwood
+  Leecher: talk to the NPC
+
+The Red Vale
+  Follow
+    Level 5
+  Leecher: back to Clearfell Encampment
+
+The Red Vale -> Clearfell Encampment
+  Leecher: talk to Renly, then go to the tree in The Grelwood
+
+Clearfell Encampment -> The Grelwood
+  Leecher: stab the Rune Spikes into the tree
+
+The Grim Tangle
+  Leecher: back to town, talk to Una
+  Leecher: back here, talk to Una again
+
+Cemetery of the Eternals
+  Follow
+  Kill Lachlann (after both Key Pieces)
+
+Tomb of the Consort
+  Leecher enters first (lower level zone)
+  Follow
+    Level 7
+
+Mausoleum of the Praetor
+  [Art/Textures/Interface/2D/2DArt/UIImages/InGame/WorldPanelWaypointIcon.dds] Waypoint there
+  Follow
+    Level 9
+
+Ogham Village
+  Follow
+    Level 11
+
+Ogham Manor
+  Follow
+    Level 13
++
+
++ Act 2
+Vastiri Outskirts
+  Follow
+    Level 14
+  [Art/Textures/Interface/2D/2DArt/UIImages/InGame/WorldPanelWaypointIcon.dds] Leecher: tag the waypoint of The Halani Gates
+    Level 14
+
+Mawdun Mine
+  Follow
+    Level 16
+
+The Halani Gates
+  Follow
+    Level 17
+
+The Bone Pits
+  Reset the zone for the leecher
+  Follow
+    Level 19
+
+The Titan Grotto
+  Leecher: wait near the Valley of the Titans entrance
+    Level 19
+
+Valley of the Titans
+  Leecher starts in their own instance
+    Level 20.5
+
+Buried Shrines
+  Follow
+
+Deshar
+  Leecher: unlock Deshar
+    Level 27
+
+Mastodon Badlands
+  Exp zone, at the carry's zone level
+
+The Spires of Deshar
+  Follow
+    Level 28
+
+Dreadnought
+  Follow
+    Level 29
++
+
++ Act 3
+Ziggurat Encampment
+  Go to Chimeral Wetlands
+
+Chimeral Wetlands
+  Exp zone
+    The leecher has to be at least level 29
+    Level 32
+
+Jiquani's Machinarium
+  Open the first gate, then skip
+    Level 32
+
+Jiquani's Sanctum
+  Leecher: wait at the start
+    Level 32
+
+Jungle Ruins
+  Leecher: use the crystal to open The Matlan Waterways
+    Level 32
+
+The Matlan Waterways
+  [Art/Textures/Interface/2D/2DArt/UIImages/InGame/WorldPanelWaypointIcon.dds] Waypoint to the middle of the zone
+  Leecher waits, the carry uses the lever
+    Level 32
+
+Apex of Filth
+  Gate skip
+    Level 32
+
+Temple of Kopec
+  Gate skip
+    Level 32
+
+The Drowned City
+  Exp zone
+    Level 40
+
+Utzaal
+  Exp zone
+    Level 43
+
+The Black Chambers
+  Follow
+    Level 43
++
+
++ Act 4
+Shrike Island
+  Reset to the leecher's zone, follow
+    1 level more for Isle of Kin
+    Level 44
+
+Solitary Confinement
+  Reset to the leecher's zone, follow
+    1 level more for Isle of Kin
+    Level 45
+
+Singing Caverns
+  Gate skip
+    1 level more for Isle of Kin
+    Level 45
+
+Volcanic Warrens
+  Gate skip
+    Level 45
+
+Isle of Kin
+  Exp zone
+    Level 47
+
+Kingsmarch
+  Leecher: talk to Makoru to unlock Arastas
+
+Arastas
+  Cutscene
+
+The Excavation
+  Gate skip
+    Level 47
+
+Heart of the Tribe
+  Follow
+    Level 48
++
+
++ Act 5
+# Made from the quest data: where the leecher must be there (talks, cutscenes, quest bosses). No leveling sheet yet,
+# so "Area level" is the zone's level from the game files, not the leecher's level.
+
+Heart of the Tribe -> Kingsmarch
+  Leecher: talk to the Hooded One and Makoru, sail to Oriath
+
+Oriath Harbour
+  Leecher: talk to the Hooded One, free the Stranded Man, talk to Cedrus
+  Follow to Cedrus' Hideaway
+    Area level 54
+
+The Hideaway
+  Leecher: follow Cedrus, talk to Cedrus and the Hooded One
+
+Slums of Theopolis
+  Gate skip
+    Area level 54
+
+The Cisterns
+  Follow (The Vermin Lord)
+    Area level 55
+
+Plaza of Patrons
+  Gate skip
+    Area level 55
+
+Eternal Pantheon
+  Follow to the Temple of Innocence
+  Leecher: summon Cedrus and the Hooded One, talk to Innocence
+    Area level 56
+
+The Hallowed Tombs
+  Gate skip
+    Area level 56
+
+Gardens of Cecilia
+  Gate skip
+    Area level 57
+
+Fallen Estates
+  Leecher: at the Gate, summon Cedrus and Elwynian, talk to Cedrus
+    Area level 57
+
+Estate of the High Templar
+  Leecher: talk to Elwynian, meet her in the Dining Room
+  Carry: find the 4 Busts, place them; kill Siro
+    Area level 58
+
+The Undercroft
+  Gate skip
+    Area level 58
+
+Cradle of the Nine
+  Follow
+  Leecher: summon Cedrus, witness the Choosing Ceremony, talk to Essie
+  Leecher: after Paulius, investigate the Sarcophagus, talk to Innocence and the Hooded One
+    Area level 59
+
+The Procession Hall
+  Gate skip
+    Area level 59
+
+Noble Terraces
+  Follow (Lumerius' speech, Magnus, the Sea Gate lever)
+    Area level 60
+
+Square of the Saviour
+  Follow, leecher in for Lumerius
+  Leecher: witness Oriana and the Beast
+    Area level 60
++
+
++ Act 6
+All That Remains
+  Leecher: talk to the Hooded One
+
+Corrupted Expanse
+  Follow, leecher talks to the Hooded One
+    Area level 61
+
+Asala's Dream
+  Gate skip, leecher in for Asala, opens the Cocoon, talks to Asala
+    Area level 61
+
+Doryani's Dream
+  Gate skip, leecher in for Doryani, opens the Cocoon, talks to Doryani
+    Area level 61
+
+Tavakai's Dream
+  Gate skip, leecher in for Tavakai, opens the Cocoon, talks to Tavakai
+    Area level 61
+
+Oriana's Dream
+  Follow, leecher talks to and listens to Oriana
+    Area level 63
+
+Domain of the Beast
+  Gate skip
+    Area level 64
+
+Nexus of Nightmare
+  Follow, leecher in for the Beast
+  Leecher: talk to Doryani, World Map to the Ziggurat Refuge
+    Area level 64
++

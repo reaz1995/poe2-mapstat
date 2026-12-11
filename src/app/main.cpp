@@ -127,12 +127,17 @@ static LRESULT CALLBACK WndProc(HWND h, UINT msg, WPARAM wp, LPARAM lp) {
         }
         case WM_HOTKEY_ACT:
             if ((int)wp == HK_LAYOUT) takeLayoutShot();
+            else if ((int)wp == HK_LAYOUT_PREV || (int)wp == HK_LAYOUT_NEXT)
+                graphOverlayPage((int)wp == HK_LAYOUT_NEXT ? 1 : -1);
             else if ((int)wp == HK_STEP_DONE || (int)wp == HK_STEP_UNDO) stepsAction((int)wp);
             else if ((int)wp == HK_STEP_EXPAND) stepsOverlayExpand(lp == 0);
             else campaignAction((int)wp);
             return 0;
         case WM_CLIPBOARDUPDATE:
             layoutClipboardUpdate();
+            return 0;
+        case WM_ICONS_IMPORTED:
+            iconsImported(lp);
             return 0;
         case WM_LAYOUT_DONE:
             layoutDone(lp);
@@ -215,6 +220,7 @@ static LRESULT CALLBACK WndProc(HWND h, UINT msg, WPARAM wp, LPARAM lp) {
                 case ID_OPT_PILL0:
                 case ID_OPT_PILL1:
                 case ID_OPT_PILL2:
+                case ID_OPT_PILL3:
                     setOptPill(LOWORD(wp) - ID_OPT_PILL0);
                     break;
                 case ID_STEPS_NOTES:
@@ -330,6 +336,13 @@ static LRESULT CALLBACK WndProc(HWND h, UINT msg, WPARAM wp, LPARAM lp) {
                     updCheck(true);
                     break;
 #endif
+                case ID_IMPORT_ICONS:
+                    importIcons();
+                    break;
+                case ID_OPEN_DATA:  // %APPDATA%\Poe2MapStat: settings, sessions, layouts, steps, icons
+                    CreateDirectoryW(gDataDir.c_str(), nullptr);
+                    ShellExecuteW(h, L"open", gDataDir.c_str(), nullptr, nullptr, SW_SHOWNORMAL);
+                    break;
                 case ID_EXIT:
                     gExiting = true;
                     DestroyWindow(h);
@@ -403,6 +416,14 @@ static LRESULT CALLBACK WndProc(HWND h, UINT msg, WPARAM wp, LPARAM lp) {
 #endif
         case WM_SHOWMAIN:  // a second copy was started
             showMain();
+            return 0;
+        case WM_ENDSESSION:  // Windows shuts down or logs off: the window is not destroyed, so save here
+            if (wp) {
+                stepsSaveOnExit();
+                if (hOverlay) saveOverlayPos();
+                g.suspend(nowTick());
+                saveData();
+            }
             return 0;
         case WM_DESTROY:
             stepsSaveOnExit();

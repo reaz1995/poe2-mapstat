@@ -101,6 +101,7 @@ enum {
     ID_OV_EACH,
     ID_CLOSE_CHK,
     ID_EXIT,
+    ID_OPEN_DATA,
     ID_CMDBAR,
     ID_LBL_THEME,
     ID_THEME_SEL,
@@ -147,6 +148,9 @@ enum {
     ID_OPT_PILL0,
     ID_OPT_PILL1,
     ID_OPT_PILL2,
+    ID_OPT_PILL3,
+    ID_LBL_IMPORTS,
+    ID_IMPORT_ICONS,
     ID_STEPS_LBL,
     ID_STEPS_MINUS,
     ID_STEPS_VAL,
@@ -235,6 +239,7 @@ struct ImportResult {
     std::string data, firstDate, err, source;
     std::map<std::string, std::string> names;
     std::map<std::string, std::pair<int, int>> levels;  // campaign area level ranges seen
+    std::vector<std::string> newTableIds;  // campaign ids no name table had (added on the UI thread)
     uint64_t lines = 0;
 };
 
@@ -282,7 +287,8 @@ extern HWND hCmpActList;  // the Act Summary pill: one row per act
 static const int kCmpActW[] = {170, 100, 90, 90, 90, 70, 100};
 void campaignTimerMenu(POINT pt);  // right-click on the campaign timer: Pause, Stop, Generate Act Summary, Save and Clear
 void campaignShowLists();
-extern HWND hOptPill[3];  // Options: Overlays, Hotkeys, Theme
+extern HWND hOptPill[4];  // Options: Overlays, Hotkeys, Theme, Imports
+extern HWND hLblImports, hImportIcons;
 extern int gOptPill;
 void setOptPill(int i);
 extern HWND hLblPath, hPath, hBrowse, hReload, hOnTop, hOptInfo, hOptLbl, hLoadHist, hRestoreGen;
@@ -296,7 +302,7 @@ extern bool gOnTopOn;
 extern bool gOverlayOn;
 extern bool gStartInTray, gExiting;
 extern UINT gTaskbarCreated;  // explorer restarted -> add the tray icon again
-extern HWND hLblOverlay, hRecLbl, hRecMinus, hRecVal, hRecPlus, hCloseChk, hExitBtn;
+extern HWND hLblOverlay, hRecLbl, hRecMinus, hRecVal, hRecPlus, hCloseChk, hExitBtn, hOpenData;
 extern HWND hAlphaLbl, hAlphaSlider, hAlphaVal, hOvGeneralLbl, hOvEachLbl;
 extern HWND hCmdChk, hCmdBar;
 extern HWND hLblTheme, hThemeSel;
@@ -304,6 +310,7 @@ extern HWND hLblUpd, hUpdChk, hUpdInfo, hUpdTab;
 extern bool gAutoUpdate;
 extern HWND hCmpTimerLoad;  // Campaign: zone time including its loading screens
 extern HWND hLblKeys, hKeyLbl[], hKeyBtn[];  // one per hotkey (HK_COUNT)
+extern HWND hKeyGroupLbl[3];  // Hotkeys: Campaign, Layout, Steps
 extern HWND hTabExp, hExpName, hExpLevel, hExpArea, hExpTabEff, hExpMapEff, hExpGain, hExpInfo, hExpRowLbl, hExpOvChk,
     hExpHint, hExpList, hLvlCmp, hLvlMaps, hLvlExport;
 static const int kLvlW[] = {40, 220, 70, 80, 80, 110, 90, 150};  // level ups list
@@ -359,6 +366,7 @@ void setTextIfChanged(HWND h, const std::wstring& t);
 std::wstring iniPath();
 std::string areasPath();
 std::string nowClock();
+std::string nowDate();  // 2026/12/11, as the log writes it
 uint32_t nowTick();
 std::wstring lowerW(std::wstring s);
 std::wstring secs(double s);
@@ -456,7 +464,18 @@ void campaignRunsHover(HWND lv, LPARAM lp);  // Campaign -> Summary: an act cell
 void summaryHover(HWND lv, LPARAM lp);
 
 // ---------------------------------------------------------------- hotkeys.cpp
-enum { HK_STOP, HK_PAUSE, HK_START, HK_LAYOUT, HK_STEP_DONE, HK_STEP_UNDO, HK_STEP_EXPAND, HK_COUNT };
+enum {
+    HK_STOP,
+    HK_PAUSE,
+    HK_START,
+    HK_LAYOUT,
+    HK_LAYOUT_PREV,  // the GraphOverlay's previous / next picture
+    HK_LAYOUT_NEXT,
+    HK_STEP_DONE,
+    HK_STEP_UNDO,
+    HK_STEP_EXPAND,
+    HK_COUNT
+};
 void loadHotkeys();
 void installKeyHook();
 void removeKeyHook();
@@ -509,6 +528,7 @@ void layoutStepsPage(int L, int T, int R, int B);
 void stepsCommand(int id, int code);
 void stepsAction(int hk);  // HK_STEP_DONE / HK_STEP_UNDO: the next step of the zone done / the last one undone
 void stepsChanged();  // steps or progress changed: overlay and tab
+void stepsShowStep(int idx);  // the Steps tab, the editor on that step (StepsOverlay double-click)
 void stepsTick();  // 0.5 s heartbeat: follows the zone
 void stepsHideSuggestions();  // the main window moved / lost the focus
 bool stepsDrawItem(DRAWITEMSTRUCT* d);  // the preset list (owner-drawn); false = not ours
@@ -533,6 +553,23 @@ void stepsOverlayRefresh();
 bool stepsOverlayFixedHeight();  // its height was dragged (else it fits the steps)
 void stepsOverlayFitHeight();
 void stepsOverlayExpand(bool on);  // held hotkey: every step of the zone, back when let go
+
+// ---------------------------------------------------------------- icons.cpp
+// A picture for the steps ("[path] text"), scaled down to fit size x size and kept (premultiplied 32-bit).
+struct StepIcon {
+    HBITMAP bmp = nullptr;
+    int w = 0, h = 0;
+};
+std::wstring iconsFolder();  // where relative icon paths start
+const StepIcon* stepIcon(const std::string& path, int size);  // nullptr: not found or not readable
+void importIcons();  // Options > Imports: pictures (files or a folder) copied into the icons folder
+struct IconsImported {
+    std::wstring msg;
+    bool failed;
+};
+static const UINT WM_ICONS_IMPORTED = WM_APP + 24;  // lParam: IconsImported* (taken over by iconsImported)
+void iconsImported(LPARAM lp);
+void drawStepIcon(HDC dc, const StepIcon* ic, int x, int y, int alpha = 255);  // alpha: fainter for optional steps
 void setStepsShown(int n);
 
 // ---------------------------------------------------------------- area_tables_ui.cpp
@@ -590,6 +627,7 @@ void setGraphOnly(bool on);  // Options: the graph overlay shows graphs only, no
 void graphOverlayShowPicture(const std::wstring& path);  // show this picture (an outline just made)
 void showGraphOverlay(bool on);
 void graphOverlayRefresh();  // the zone or its graphs changed
+void graphOverlayPage(int step);  // -1 / +1: the previous / next picture (as its arrows)
 void graphOverlayTick();  // 0.5 s heartbeat: follows the zone the player is in
 
 // ---------------------------------------------------------------- import.cpp

@@ -39,8 +39,9 @@ void Tracker::expireZones(uint32_t now) {
     }
 }
 
-void Tracker::resetCampaign(uint32_t tick, const std::string& time) {
+void Tracker::resetCampaign(uint32_t tick, const std::string& time, const std::string& date) {
     campaignStartTime = time;
+    campaignStartDate = date;
     cmpClock = Clock::Running;
     zones.clear();
     curZone = -1;
@@ -51,7 +52,7 @@ void Tracker::resetCampaign(uint32_t tick, const std::string& time) {
     z.name = locationLoaded && !locationName.empty() ? locationName : nameOf(location);
     z.level = locationLevel;
     z.seed = locationSeed;
-    z.town = location.find("town") != std::string::npos;
+    z.town = isTownId(location);
     if (locationLoaded) {
         z.entries = 1;
         z.firstEnter = z.lastEnter = time;
@@ -92,6 +93,7 @@ void Tracker::replaceCampaign(const Tracker& src) {
     if (live) cz = zones[curZone];
     zones = src.zones;
     campaignStartTime = src.campaignStartTime;
+    campaignStartDate = src.campaignStartDate;
     cmpClock = src.cmpClock;
     curZone = -1;
     if (!live || cmpClock == Clock::Stopped) return;

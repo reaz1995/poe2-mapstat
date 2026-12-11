@@ -57,7 +57,6 @@ static void scanLog(std::wstring path, std::wstring name) {
     std::vector<LevelUp> found;
     if (FILE* f = _wfopen(path.c_str(), L"rb")) {
         std::vector<char> buf(1 << 20);
-        std::string pending;  // a line cut by the end of a block
         size_t have = 0, pos = 0;
         auto next = [&](std::string& line) {
             line.clear();
@@ -149,15 +148,21 @@ std::wstring expPerHourText() {
     return L"";
 }
 
-// Exp/h of the whole campaign run: the experience of the level ups in campaign zones (of the same difficulty as the
-// zone the player is in) over the campaign time; "" when not known yet.
+// Exp/h of the campaign run: the experience of the level ups in campaign zones since the run started, over the
+// campaign time; "" when not known yet. Runs saved without a start date count the level ups in their own zones.
 std::wstring expCampaignPerHourText(uint64_t campaignMs) {
     if (campaignMs < 60000) return L"";
-    bool cruel = g.location.rfind("C_", 0) == 0;
+    int64_t start = g.campaignStartDate.empty() ? 0 : logSeconds(g.campaignStartDate, g.campaignStartTime);
+    auto inRun = [&](const LevelUp& u) {
+        if (!Tracker::isCampaign(u.areaId)) return false;
+        if (start) return logSeconds(u.date, u.time) >= start;
+        for (auto& z : g.zones)
+            if (z.areaId == u.areaId) return true;
+        return false;
+    };
     double exp = 0;
     for (const LevelUp& u : gUps)
-        if (Tracker::isCampaign(u.areaId) && (u.areaId.rfind("C_", 0) == 0) == cruel)
-            exp += (double)xp::toNextLevel(u.from);
+        if (inRun(u)) exp += (double)xp::toNextLevel(u.from);
     return exp > 0 ? shortNum(exp * 3600000.0 / (double)campaignMs) : L"";
 }
 

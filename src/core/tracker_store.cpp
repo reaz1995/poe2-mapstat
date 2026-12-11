@@ -104,7 +104,7 @@ static Run parseRun(const std::vector<std::string>& f) {
 
 std::string Tracker::serialize(int parts) const {
     std::string o = "POE2MAPSTAT\t2\n";
-    if (parts & kCampaign) o += joinTab({"CAMPAIGN", campaignStartTime, S((int)cmpClock)});
+    if (parts & kCampaign) o += joinTab({"CAMPAIGN", campaignStartTime, S((int)cmpClock), campaignStartDate});
     if (parts & kMaps)
         o += joinTab({"STATE", S(generalStart), S(summaryStart), S(summarySkipId), campaignStartTime, S(nextId)});
     std::vector<Run> runs;
@@ -148,6 +148,7 @@ void Tracker::deserialize(const std::string& data, int parts) {
             zones.clear();
             curZone = -1;
             campaignStartTime.clear();
+            campaignStartDate.clear();
             cmpClock = Clock::Running;
         }
     }
@@ -159,6 +160,7 @@ void Tracker::deserialize(const std::string& data, int parts) {
         if (f[0] == "CAMPAIGN" && f.size() >= 2 && (parts & kCampaign)) {
             campaignStartTime = f[1];
             if (f.size() >= 3) cmpClock = (Clock)std::clamp(atoi(f[2].c_str()), 0, 2);
+            campaignStartDate = f.size() >= 4 ? f[3] : "";
             haveCampaignRec = true;
         } else if (f[0] == "STATE" && f.size() >= 6) {  // older single files keep the campaign start here too
             if (parts & kMaps) {  // Summary state of older versions, a SUMMARY record (later) overrides it

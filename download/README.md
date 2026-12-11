@@ -9,6 +9,9 @@ Leveling steps for the **Steps** tab, one `.yaml` file per preset (zone at the s
 indented by 2 spaces; see the README of the app). Import them with **Steps → Import...**: pick one or more files, or a
 folder to import every preset in it. Name the file after what it is, e.g. `Act 1-4 fast - Witch.yaml`.
 
+`test_...` presets are the same with icons (`[Art/...dds]` paths from the game files): import the icons first with
+**Options → Imports → Import icons...** (your game unpack folder, or just its `Art` folder).
+
 ## Layouts
 
 Layout pictures for the **Layouts** tab: zone outlines (`<seed>.png`) and graphs (`graph.png`), sorted into
@@ -19,4 +22,4 @@ are skipped.
 To contribute, put your pictures into the zone's folder (you find them in `%APPDATA%\Poe2MapStat\layouts`, *Open
 folder* on the Layouts tab). Outlines bring their points along when you copy the zone's `Metadata` folder too.
 
-The empty zone folders are made by `tools/make_download_folders.py` from the zone tables in `tables/`.
+The empty zone folders are made by `tools/update_from_game.py` from the zone tables in `tables/`.

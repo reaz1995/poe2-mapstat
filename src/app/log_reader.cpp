@@ -122,6 +122,7 @@ void pollLog() {
         }
         gSkipExisting = false;
     }
+    g.replaying = replayed;
     if (size > gOffset) {
         LARGE_INTEGER li;
         li.QuadPart = (LONGLONG)gOffset;
@@ -142,6 +143,7 @@ void pollLog() {
         }
     }
     CloseHandle(h);
+    g.replaying = false;
     if (replayed) limitReplayedStay();
 }
 

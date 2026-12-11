@@ -158,7 +158,7 @@ go in the second row.
 | Time between level ups | how long the last level took |
 | Exp per hour | the experience of that level over the time it took |
 
-**Level ups** lists every level up of the character, with two pills: **Campaign** (acts and interludes) and **Maps**
+**Level ups** lists every level up of the character, with two pills: **Campaign** (the acts) and **Maps**
 (everything after). Columns: zone, area level, level before and after, time to level, exp/h and when. When you type a
 name, earlier level ups are read from `Client.txt` in the background; new ones are added as they happen. Exp/h is only
 given for a level gained wholly in one zone (no town visit, zone change or relog during it); the others show `-`.
@@ -172,7 +172,7 @@ Screenshots of zone and map layouts, to remember where the exit or the boss was.
 you take them yourself as you play, or import a set someone else has already made (shared ones go into
 [download/Layouts](download/Layouts)).
 
-On the left there is one group per act and interlude, plus Maps, with the zones of the open group. Click a zone to see
+On the left there is one group per act (the old Interludes only if you have layouts or played them), plus Maps, with the zones of the open group. Click a zone to see
 its pictures, newest first. It works like Explorer: click selects, double-click (or Enter) opens the picture, F2
 renames, Delete moves it to the Recycle Bin, right-click adds *Show in folder*. Pictures dragged onto the tab are
 copied into the zone. Changes made in Explorer show up by themselves.
@@ -183,7 +183,7 @@ copied into the zone. Changes made in Explorer show up by themselves.
 | Make graph | builds a graph from the zone's outlines (see below) |
 | Open folder | opens the zone's folder |
 
-**Taking screenshots.** Set the *Layout screenshot* hotkey in Options, then press it in a zone or map. The game window
+**Taking screenshots.** Set the *Screenshot* hotkey (Layout group) in Options, then press it in a zone or map. The game window
 is saved to the zone's folder and a tray notification confirms it. The parts of the screen that never move are cut
 or blanked (top bar, sides, HUD, minimap corner, your character) so they can't make two pictures look alike. With
 *Select the area* on (Options, Hotkeys) the Windows snipping tool opens instead.
@@ -191,8 +191,8 @@ or blanked (top bar, sides, HUD, minimap corner, your character) so they can't m
 **Outlines.** The map overlay (Tab) rarely fits on one screen, so take it piece by piece: open the overlay, press the
 hotkey, walk on, press it again. Every screenshot that shows the overlay becomes part of the instance's outline,
 `<seed>.png`: the walls on black, with the labelled places (checkpoints, waypoints, exits) ringed. Pieces are matched
-where their walls overlap and joined in the background, also across zoom levels; a piece that overlaps nothing yet is
-kept until one does. The original screenshots stay in `pieces\<seed>`. Tip: use the same overlay zoom every run, a bit
+where their walls overlap and joined in the background, also across zoom levels; a piece that overlaps nothing yet becomes
+its own part, `<seed>_2.png` and on, until a later piece between them joins them (a graph uses the largest part). The original screenshots stay in `pieces\<seed>`. Tip: use the same overlay zoom every run, a bit
 zoomed in, so the labels are sharp.
 
 **Outline from a picture.** A screenshot of the map overlay taken another way, or one someone shared, becomes an
@@ -204,10 +204,12 @@ outline is named `imported0.png`, then `imported1.png` and so on (the same pictu
 
 **Graphs.** *Make graph* lines up the outlines of the selected zone (one per run) on their entrances, turning back
 runs the game rotated or mirrored, and marks where each place was: entrances that never move get a ring, places
-inside get numbered spots with a legend (`4/4 runs · spots 1, 3, 4`), checkpoints are small dots. It is saved as
-`graph.png`, then `graph_1.png` and so on. **A graph is a rough guide, not an exact map:** all outlines of a zone are
-merged into one picture, so when a zone has several quite different layouts their places end up mixed together
-instead of getting a graph per layout.
+inside get numbered spots with a legend (`4/4 runs · spots 1, 3, 4`), checkpoints are small dots. A zone is built
+from a few base layouts that the game turns, mirrors and varies, so the outlines are first sorted by the shape of
+their map (turned or mirrored or not) and each base layout with 2 or more runs gets its own graph: `graph.png`,
+`graph_1.png` and so on, with "Layout 1", "Layout 2" in the caption (the graphs made before are replaced). A run
+whose base no other run has yet gets no graph until more runs of it come. **A graph is a rough guide, not an exact
+map:** the places of a base layout still move a little from run to run.
 
 | A new run, the map overlay still mostly unexplored | Further in: the uncovered map lines up with the graph |
 |---|---|
@@ -243,11 +245,19 @@ Notes
 | a line at the start | a zone (a `:` after it is allowed); its steps go under it, 2 spaces (Tab) in |
 | 4 spaces under a step | a detail of that step (a boss, a reward, a hint); lines starting with `Reward` show in gold |
 | `(op)` before a step | optional, shown a shade darker |
+| `[path]` before a step, detail or note | a picture shown before the line, scaled down to its height (see below) |
 | `From -> Zone` | steps for the zone only when you came from `From`; otherwise the plain zone steps are shown |
 | `Notes` under a zone | notes for that zone, shown as the overlay's footer |
 | `Notes` at the start of a line | notes for every zone that has none of its own |
 | `+ Header` ... `+` | a section: double-click the header line to fold it into `----- Header`, again to unfold |
 | `#` | a comment |
+
+**Icons.** `[Art/2DItems/Gems/UncutSupportGem.dds] Buy a gem` shows the game's icon before the line. The game's own
+`.dds` pictures work as they come out of the game files (uncompressed and BC1-BC7, also the small files that only
+point to another picture), and so do `.png`, `.jpg`, `.bmp` and `.gif`. A path is a full path or starts in the icons
+folder: `%APPDATA%\Poe2MapStat\icons` (or `%APPDATA%\Poe2MapStat` itself), or the folder set as `IconFolder=` under
+`[Steps]` in `settings.ini` (point it at your game unpack folder and the game paths work as they are); upper / lower
+case does not matter. A picture that is not found is left out. Works with `(op)` either before or after it.
 
 Zone names are suggested as you type them (Up / Down, Enter or Tab to take one, Esc to close). The text saves itself
 a second after you stop typing. A zone can be listed more than once; its steps add up.
@@ -267,8 +277,9 @@ walkthrough: [download/StepsPresets](download/StepsPresets).
 ### Options (⚙)
 
 At the top: the log file (`LatestClient.txt`, found by itself on start: running game, Steam libraries, standalone
-install), *Always on top*, *Start hidden in tray*, *Check for updates on start* and *Exit app*. Under them three pills
-(the chosen one is remembered).
+install), *Always on top*, *Start hidden in tray*, *Check for updates on start*, *Open data folder* (opens
+%APPDATA%\Poe2MapStat: settings, sessions, layouts, steps, icons) and *Exit app*. Under them four pills (the chosen
+one is remembered).
 
 **Overlays** - *General*: transparency of all overlays (slider, 0-100%), click-through, *Hide overlays in
 screenshots*. Then one row per overlay with its own options on the right:
@@ -282,12 +293,17 @@ screenshots*. Then one row per overlay with its own options on the right:
 
 General defaults: transparency 10%, click-through on, hidden in screenshots on.
 
-**Hotkeys** - Stop, Pause / resume, Start new run, Layout screenshot (with *Select the area* for the snipping tool),
-Complete step, Undo step, All steps (hold). Click one and press the key; Esc cancels, Delete or right-click → *Remove* clears it. None
-are set at first.
+**Hotkeys** - in three groups. *Campaign*: Stop, Pause / resume, Start new run. *Layout*: Screenshot (with *Select
+the area* for the snipping tool), Previous layout / Next layout (the GraphOverlay's previous / next picture, like its
+arrows). *Steps*: Complete step, Undo step, All steps (hold). Click one and press the key; Esc cancels, Delete or
+right-click → *Remove* clears it. None are set at first.
 
 **Theme** - Default (Dracula), Dark Cyan, Light or Nord, and the app version. *Check for updates* next to ⚙ updates
 the app and restarts it (Release builds).
+
+**Imports** - *Import icons...* (hovering it says the same): pictures for the steps (.dds, .png, .jpg, .bmp, .gif), a few files or a whole folder,
+copied into `%APPDATA%\Poe2MapStat\icons`. A path with an `Art` folder in it keeps its path from `Art\` on, so a
+step's `[Art/...dds]` finds it; other pictures keep the picked folder's name (single files go straight in).
 
 ## Overlays
 
@@ -313,7 +329,6 @@ With the *Experience AddOn* on (Options), these lines appear under the header (n
 
 | Line | Meaning |
 |---|---|
-| `good exp area` / `very good exp area` | small print under the zone name, in campaign zones that level well: good in Mastodon Badlands, The Spires of Deshar, Dreadnought, Chimeral Wetlands, Utzaal, Heart of the Tribe and Pools of Khatal; very good in The Drowned City, Isle of Kin and Qimah |
 | `Area: 64 (56-64)  Lvl: 60` | the current area level (red when it is outside the safe range, with the level range in small print for zones that follow your level) and your character level |
 | `Best: 67` | the area level with the most exp per monster for your level |
 | `Exp: +29.82%` | on both lines: expected exp per monster compared to a monster of your own level (green = more, red = less) |
@@ -344,14 +359,16 @@ outlines. The arrows on the left and right page through them; the counter at the
 (Options) it shows graphs only. Double-click opens the picture in the Windows photo viewer. On its first start it is
 placed under the MapTimerOverlay. Pictures: [Layouts → Graphs](#layouts).
 
-**StepsOverlay** - the steps of the zone you are in (Steps tab): the last one done (green) and the next ones to do,
-as many as set in Options, each with its details in small print; optional steps are a shade darker. The zone and
-done / total are on top, the notes sit at the bottom as a footer when *Show notes* is on. The *Complete step* hotkey
-marks the next step done, *Undo step* the last one; while *All steps* is held the overlay shows every step of the
-zone (done ones too) and grows to fit, down to the bottom of the screen. Click a line (Alt + click with click-through on) to copy it,
-handy for search regexes; the hovered line is underlined. Double-click the zone name or empty space to open the app
-on the Steps tab. The height follows the steps; drag the top or bottom edge for a fixed height (right-click → *Fit
-height to steps* goes back), the sides for the width. On its first start it is placed right of the MapTimerOverlay.
+**StepsOverlay** - the steps of the zone you are in (Steps tab): the last one done (green) and the next ones to do, as
+many as set in Options, each with its details in small print; optional steps are a shade darker. The zone and done /
+total are on top, the notes sit at the bottom as a footer when *Show notes* is on. The *Complete step* hotkey marks
+the next step done, *Undo step* the last one; while *All steps* is held the overlay shows every step of the zone (done
+ones too) and grows to fit, down to the bottom of the screen. Click a line (Alt + click with click-through on) to copy
+it, handy for search regexes; the hovered line is underlined. Double-click (Alt + double-click with click-through on)
+to open the app on the Steps tab with the editor on that step (the first one shown when you double-click the zone
+name), its folded section opened. The height follows the steps; drag the top or bottom edge for a fixed height
+(right-click → *Fit height to steps* goes back), the sides for the width. On its first start it is placed right of the
+MapTimerOverlay.
 
 ## Zone and act names
 
@@ -361,15 +378,25 @@ two tables, `key = name` per line:
 | Table | Key | Example |
 |---|---|---|
 | `tables/zones.txt` | area id | `G1_2 = Clearfell`, `MapAugury = Augury` |
-| `tables/acts.txt` | start of the area ids (`G1_2` -> `G1`, `C_G1_2` -> `C_G1`, `P1_3` -> `P1`) | `G1 = Act 1`, `P2 = Interlude 2` |
+| `tables/acts.txt` | start of the area ids (`G1_2` -> `G1`, `C_G1_2` -> `C_G1`, `P1_3` -> `P1`) | `G1 = Act 1`, `G5 = Act 5` |
 
 `unknown` = not known yet: a zone shows the name the game's log gave (or its id), an act shows its key (`G5`). The
 repo's tables are baked into the exe; the app keeps an editable copy in `%APPDATA%\Poe2MapStat\tables`. Names typed
 there are used at once (layout folders are renamed); `unknown` there is filled in by a newer app version; area ids the
 game shows that no table has are added as `unknown`.
 
-`zones.txt` is made from the game files: export `data/worldareas.datc64` as JSON (Poe2 | GgpkTool, Dat viewer) and run
-`python tools/zones_from_worldareas.py worldareas.json` (fills both tables, keeps names the export lacks).
+`zones.txt`, `acts.txt` and the experience tables (`src/core/experience_tables.inc`) are made from the game files with
+[Poe2 | GgpkTool](../ggpk/Poe2GgpkTool): `exports.txt` here holds the `[maptracker]` group (open it in GgpkTool under
+Exports -> Config, then **Store**, or `ggpkcli store <game> @maptracker --groups exports.txt`), then
+
+```
+python3 tools/update_from_game.py <store folder>/<league>/<patch>
+```
+
+updates the tables (game names win, new ids are added in campaign order, ids the game dropped are kept for old
+sessions), regenerates the experience tables and writes `tools/campaign_reference.md` (every act's zones with level
+and waypoint, its quests with their icons, ready for steps lines) and `tools/game_report.md` (what changed, and what
+still needs a hand: area ids in the code, `kZoneRanges`, steps presets naming zones the game no longer has).
 
 ## Sessions, reset and restore
 
@@ -436,22 +463,23 @@ cmake --build build -j          # -> build/Poe2MapStat.exe, copied to DEPLOY_DIR
 Themes: every `themes/*.yaml` is baked into the exe at build time (`cmake/embed_themes.cmake`). To add one, drop a
 `.yaml` into `themes/` and rebuild - see `themes/dracula.yaml` for what each colour is used for.
 
-Linux test tool for the tracker (prints all runs of a log):
+Tests of the portable core (log lines, name tables, experience, the steps presets, map and campaign tracking), on
+Linux / WSL from the repo root:
 
 ```bash
-g++ -std=c++20 -O2 -Isrc/core tools/replay.cpp src/core/*.cpp -o replay && ./replay LatestClient.txt
+mkdir -p build-tests && g++ -std=c++20 -O1 -Isrc/core tests/core_tests.cpp src/core/*.cpp -o build-tests/core_tests && build-tests/core_tests
 ```
 
 ### Releasing an update
 
-The version lives in the `VERSION` file (e.g. `1.1.8`); CMake reads it for the app.
+The version lives in the `VERSION` file (e.g. `1.2.2`); CMake reads it for the app.
 
 1. Change `VERSION` to the new version.
 2. Overwrite `CHANGES.md` with what changed in this version (one `- ` line per change).
 3. Commit and push to `main`.
 
 `.github/workflows/release.yml` then builds the Release exe on GitHub (llvm-mingw on Linux, `GITHUB_REPO` set to this
-repository) and publishes the release `v1.1.8` with `Poe2MapStat.exe` attached and `CHANGES.md` as the release notes (the app shows them when it offers the update; without
+repository) and publishes the release `v1.2.2` with `Poe2MapStat.exe` attached and `CHANGES.md` as the release notes (the app shows them when it offers the update; without
 `CHANGES.md` GitHub generates notes from the commits).
 A push that doesn't change the version does nothing. It can also be started by hand under *Actions → Release → Run
 workflow*.
@@ -488,8 +516,8 @@ src/app/       Windows UI
   area_tables_ui    loads / saves the name tables (%APPDATA%\Poe2MapStat\tables), follows edits
   theme_ui, tray, csv_export, update_ui, util, state
 themes/        built-in themes (baked into the exe)
-tables/        zone and act names (baked into the exe; tools/zones_from_worldareas.py makes them from the game files)
-download/      files to share: StepsPresets, Layouts/<Act>/<Zone> (tools/make_download_folders.py makes the folders)
+tables/        zone and act names (baked into the exe; tools/update_from_game.py makes them from the game files)
+download/      files to share: StepsPresets, Layouts/<Act>/<Zone> (tools/update_from_game.py makes the folders)
 cmake/         build helpers
 VERSION        app version; a new version pushed to main is released by .github/workflows/release.yml
 CHANGES.md     release notes of the current version (overwritten for each release)

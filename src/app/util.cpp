@@ -37,6 +37,14 @@ std::string nowClock() {
     return t;
 }
 
+std::string nowDate() {  // as the log writes it: 2026/12/11
+    SYSTEMTIME st;
+    GetLocalTime(&st);
+    char d[16];
+    snprintf(d, sizeof d, "%04d/%02d/%02d", st.wYear, st.wMonth, st.wDay);
+    return d;
+}
+
 // Game and tracker run on the same PC, so GetTickCount() matches the log's tick column.
 uint32_t nowTick() {
     uint32_t t = GetTickCount();

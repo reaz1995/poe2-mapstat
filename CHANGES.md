@@ -19,3 +19,15 @@
 - Options > Hotkeys: grouped under Campaign, Layout and Steps; new Previous layout / Next layout keys page the
   GraphOverlay's pictures (not set at first). Options > Imports: the explanation shows when hovering the button, and
   the Imports pill is highlighted when chosen
+- Game data of patch 0.5 (from the game files, tools/update_from_game.py): Act 5 and Act 6 zones and act names (G6 is
+  Act 6 now, no longer "Interlude"), 137 new area ids (maps, hideouts, league areas), Mezzanine is called Decay;
+  monster base experience for levels 25-66 follows the game. Interlude and Cruel names stay for old sessions
+- Campaign presets: "Campaign - Acts 1-6" replaces "Acts 1-4 and Interludes": Acts 5 and 6 from the quest data,
+  optional steps marked as the game marks them, rewards checked against the game, short steps (goal, where to go,
+  rewards) and a note per zone with the best damage and the best defences against its monsters; the carry run got
+  Acts 5 and 6. Layout folders for Act 5 and 6 in the downloads; the Interlude groups show only if you have them
+- Removed: "good exp area" on the timer overlay (the game files do not say which zones level well)
+- Fixed: campaign exp/h counted level ups from earlier runs; a map continued after a PC restart could get days of
+  time; Interlude towns counted as zones; loading past map sessions could crash while the Campaign or Layouts tab
+  drew; the first icon import failed on a new install; a cut-short .dds icon could read past its data; nothing was
+  saved when Windows shut down with the app running

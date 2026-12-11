@@ -1,0 +1,19 @@
+# Game files Poe2 | MapStat is built from, for Poe2 | GgpkTool (Exports -> Config -> Open... this file, or
+# ggpkcli --groups). Store the group, then run tools/update_from_game.py on the stored extraction:
+#   ggpkcli store <game> @maptracker --groups <this file>
+#   python3 tools/update_from_game.py <store folder>\<league>\<patch>
+#
+#   worldareas            zone ids, names, act, area level, town / waypoint / map / hideout -> tables/zones.txt
+#   acts                  act numbers -> tables/acts.txt
+#   experiencelevels      total experience per character level -> src/core/experience_tables.inc
+#   defaultmonsterstats   monster base experience per monster level -> src/core/experience_tables.inc
+#   quest                 quest names, acts and icons -> tools/campaign_reference.md (writing steps)
+#   art/2dart/questicons/ quest icons for steps lines ([Art/2DArt/QuestIcons/...dds])
+[maptracker]
+data/balance/worldareas.datc64
+data/balance/acts.datc64
+data/balance/experiencelevels.datc64
+data/balance/defaultmonsterstats.datc64
+data/balance/quest.datc64
+art/2dart/questicons/
+art/textures/interface/2d/2dart/uiimages/ingame/worldpanelwaypointicon.dds

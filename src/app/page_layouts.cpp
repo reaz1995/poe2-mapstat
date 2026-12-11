@@ -1,7 +1,7 @@
 // Layouts tab: screenshots of zone layouts, kept in %APPDATA%\Poe2MapStat\layouts\<group>\<zone>\: outlines as
 // "<seed>.png", graphs as "graph.png" / "graph_1.png" ..., other screenshots as "<date>.png"; newest first.
-// Left: acts, interludes and maps (one expanded at a time) with their zones. Right: thumbnails of the selected
-// zone; a click opens the picture in the Windows viewer, a right click shows more.
+// Left: acts (old Interludes only for players who had them) and maps, one expanded at a time, with their zones.
+// Right: thumbnails of the selected zone; a click opens the picture in the Windows viewer, a right click shows more.
 // The hotkey saves the whole game window, or (Options) starts the Windows snipping tool (ms-screenclip:) and saves
 // the snip it puts on the clipboard; either goes to the zone the player is in. Snips of the map overlay become the
 // instance's (seed's) outline picture, joined where they overlap (src/core/outline); the screenshots themselves
@@ -34,7 +34,7 @@ struct Group {
 
 
 
-std::vector<Group> kGroups;  // acts by number, then interludes, then "Maps" (filled from the log and from disk)
+std::vector<Group> kGroups;  // acts by number, then old interludes, then "Maps" (filled from the log and from disk)
 int kGroupCount = 0, kMaps = 0;
 
 // "Act 5" -> (0, 5), "Interlude 2" -> (1, 2), anything else -> (-1, 0)
@@ -60,6 +60,17 @@ std::string baseActKey(const std::string& key) { return key.compare(0, 2, "C_") 
 std::wstring actGroupName(const std::string& key) {
     std::string n = actTable().name(baseActKey(key));
     return W(n.empty() ? baseActKey(key) : n);
+}
+
+// Act keys the tables keep for old sessions although the game no longer has them.
+bool retiredAct(const std::string& key) { return key == "P1" || key == "P2" || key == "P3"; }
+// A zone of this act was seen in the log (its level or name is known).
+bool seenAct(const std::string& key) {
+    for (auto& [id, lv] : g.areaLevels)
+        if (baseActKey(actKeyOf(id)) == key) return true;
+    for (auto& [id, n] : g.areaNames)
+        if (baseActKey(actKeyOf(id)) == key) return true;
+    return false;
 }
 
 // The groups: the acts and interludes of acts.txt in its order, other act folders found on disk, and Maps.
@@ -102,9 +113,12 @@ void groups(const std::wstring& extra = L"") {
                     std::wstring z = W(g.nameOf(id));
                     if (!have(z)) gr.zones.push_back(z);
                 }
-        // an act no zone has yet (G5 = unknown, the "Interlude" world map) only shows once its folder exists
+        // an act no zone has yet (a new act the tables list before its zones) only shows once its folder exists
         bool folder = GetFileAttributesW((layoutsDir() + L"\\" + n).c_str()) != INVALID_FILE_ATTRIBUTES;
         if (!key.empty() && gr.zones.empty() && !folder && W(key) != extra) continue;
+        // acts the game no longer has (the Interludes, patch 0.5) show only for players who have them: a folder
+        // with their layouts, or a zone of theirs in the log
+        if (retiredAct(key) && !folder && !seenAct(key)) continue;
         kGroups.push_back(gr);
     }
     kGroups.push_back({L"Maps", {}, ""});

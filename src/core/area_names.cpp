@@ -11,7 +11,7 @@
 
 // zones.txt (area_tables) first, then the name the log gave, then the id
 std::string Tracker::nameOf(const std::string& id) const {
-    std::string t = zoneTable().name(id);
+    std::string t = (ownZoneNames ? *ownZoneNames : zoneTable()).name(id);
     if (!t.empty()) return t;
     auto it = areaNames.find(id);
     return it == areaNames.end() ? id : it->second;
@@ -51,7 +51,8 @@ void Tracker::noteAreaLevel(const std::string& id, int level) {
     }
 }
 
-// Zones whose area level follows the character level within a range (lowest, highest), by zone name.
+// Zones whose area level follows the character level within a range (lowest, highest), by zone name. The lowest is the
+// zone's area level in the game files (tools/update_from_game.py checks it), the highest is seen in game.
 // Zones not listed here use the range seen in the log (areaLevels).
 static const struct {
     const char* name;
@@ -69,7 +70,7 @@ static const struct {
     {"Shrike Island", 46, 51},
     {"Abandoned Prison", 46, 51},
     {"Solitary Confinement", 47, 52},
-    {"Whakapanu Island", 47, 51},
+    {"Whakapanu Island", 46, 51},
     {"Singing Caverns", 47, 52},
     {"Isle of Kin", 46, 51},
     {"Volcanic Warrens", 47, 52},
@@ -77,28 +78,6 @@ static const struct {
     {"Journey's End", 47, 52},
     {"Eye of Hinekora", 46, 51},
     {"Halls of the Dead", 47, 52},
-    // Interlude 1
-    {"Scorched Farmlands", 54, 62},
-    {"Stones of Serle", 54, 62},
-    {"The Blackwood", 55, 63},
-    {"Holten", 55, 63},
-    {"Wolvenhold", 56, 64},
-    {"Holten Estate", 56, 64},
-    // Interlude 2
-    {"The Khari Crossing", 54, 62},
-    {"Pools of Khatal", 55, 63},
-    {"Sel Khari Sanctuary", 55, 63},
-    {"The Galai Gates", 56, 64},
-    {"Qimah", 56, 64},
-    {"Qimah Reservoir", 56, 64},
-    // Interlude 3
-    {"Ashen Forest", 54, 62},
-    {"Kriar Village", 54, 62},
-    {"Glacial Tarn", 55, 63},
-    {"Howling Caves", 55, 63},
-    {"Kriar Peaks", 56, 64},
-    {"Etched Ravine", 56, 64},
-    {"The Cuachic Vault", 56, 64},
 };
 
 // Name compared without case, spaces and punctuation ("Isle Of Kin" = "Isle of Kin").

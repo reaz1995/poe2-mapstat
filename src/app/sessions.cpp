@@ -268,7 +268,7 @@ void importCampaignRun() {
 void startCampaignRun() {
     invalidateBestZones();  // the run that ends here becomes one of the saved ones
     startNewSessionFile(gCmpFile);  // the finished run stays in its own file (Campaign -> Summary)
-    g.resetCampaign(nowTick(), nowClock());
+    g.resetCampaign(nowTick(), nowClock(), nowDate());
     saveData();
     refreshCampaign(true);
     ovSyncFooter();

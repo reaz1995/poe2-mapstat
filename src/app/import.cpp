@@ -1,11 +1,12 @@
 // Load past Map session events: LatestClient.txt / Client.txt (last N days, everything, custom range).
 #include "app.h"
+#include "area_tables.h"
 
 static std::wstring clientTxtPath();
 static bool isDate(const char* p, size_t n);
 static std::string dateAt(HANDLE h, uint64_t off);
 static uint64_t seekDate(HANDLE h, uint64_t size, const std::string& cutoff);
-static void importWorker(std::wstring path, std::string cutoff, std::string endCut, std::map<std::string, std::string> names);
+static void importWorker(std::wstring path, std::string cutoff, std::string endCut, std::map<std::string, std::string> names, AreaTable zones);
 static std::string logStamp(const SYSTEMTIME& st);
 static void startImport(const std::wstring& path, const std::string& from, const std::string& to = "");
 static std::string daysAgo(int days);
@@ -49,7 +50,7 @@ static uint64_t seekDate(HANDLE h, uint64_t size, const std::string& cutoff) {
     return lo;
 }
 
-static void importWorker(std::wstring path, std::string cutoff, std::string endCut, std::map<std::string, std::string> names) {
+static void importWorker(std::wstring path, std::string cutoff, std::string endCut, std::map<std::string, std::string> names, AreaTable zones) {
     auto* r = new ImportResult;
     r->source = U8(path.substr(path.find_last_of(L"\\/") + 1));
     HANDLE h = CreateFileW(path.c_str(), GENERIC_READ, FILE_SHARE_READ | FILE_SHARE_WRITE | FILE_SHARE_DELETE, nullptr,
@@ -68,6 +69,7 @@ static void importWorker(std::wstring path, std::string cutoff, std::string endC
     SetFilePointerEx(h, li, nullptr, FILE_BEGIN);
     Tracker t;
     t.areaNames = std::move(names);
+    t.ownZoneNames = &zones;  // this thread reads its copy, the UI thread adds the new ids (importDone)
     bool started = cutoff.empty(), stop = false;
     std::vector<char> buf(4u << 20);
     std::string part;
@@ -108,6 +110,7 @@ static void importWorker(std::wstring path, std::string cutoff, std::string endC
     r->data = t.serialize();
     r->names = t.areaNames;
     r->levels = t.areaLevels;
+    r->newTableIds = t.newTableIds;
     PostMessageW(hMain, WM_IMPORTED, 0, (LPARAM)r);
 }
 
@@ -127,7 +130,7 @@ static std::string logStamp(const SYSTEMTIME& st) {  // "2026/11/02 10:00:00" li
 static void startImport(const std::wstring& path, const std::string& from, const std::string& to) {
     gImportPct = 0;
     setImportButton();
-    std::thread(importWorker, path, from, to, g.areaNames).detach();
+    std::thread(importWorker, path, from, to, g.areaNames, zoneTable()).detach();  // copies, made here
 }
 
 static std::string daysAgo(int days) {
@@ -160,6 +163,10 @@ void importDone(ImportResult* r) {
     imp.deserialize(r->data);
     g.replaceMaps(imp);  // Maps list; Summary adds the imported maps; Campaign and the live map/zone stay
     for (auto& [k, v] : r->names) g.areaNames[k] = v;
+    for (auto& id : r->newTableIds) {  // both tables learn the id; saved by areaTablesTick
+        bool zone = zoneTable().add(id), act = actTable().add(actKeyOf(id));
+        if (zone || act) g.tablesChanged = true;
+    }
     for (auto& [k, v] : r->levels) {
         g.noteAreaLevel(k, v.first);
         g.noteAreaLevel(k, v.second);

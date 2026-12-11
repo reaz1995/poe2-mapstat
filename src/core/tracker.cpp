@@ -52,6 +52,7 @@ void Tracker::reset() {
     offline = false;
     generalStart = 0;
     campaignStartTime.clear();
+    campaignStartDate.clear();
     zones.clear();
     history.clear();
     nextId = 1;
@@ -124,8 +125,12 @@ void Tracker::onGenerate(const std::string& area, int level, uint32_t seed, cons
     // Campaign zone: own timer per area+seed, pauses any map run.
     if (isCampaign(area)) {
         // ids no table has yet go into the tables as "unknown" (the user / a newer app fills them in)
-        bool newZone = zoneTable().add(area), newAct = actTable().add(actKeyOf(area));
-        if (newZone || newAct) tablesChanged = true;
+        if (ownZoneNames) {
+            if (!ownZoneNames->has(area)) newTableIds.push_back(area);
+        } else {
+            bool newZone = zoneTable().add(area), newAct = actTable().add(actKeyOf(area));
+            if (newZone || newAct) tablesChanged = true;
+        }
         noteAreaLevel(area, level);
         inSafe = true;
         if (hasCurrent) cur.state = RunState::Paused;
@@ -143,7 +148,7 @@ void Tracker::onGenerate(const std::string& area, int level, uint32_t seed, cons
             z.name = nameOf(area);
             z.level = level;
             z.seed = seed;
-            z.town = area.find("town") != std::string::npos;
+            z.town = isTownId(area);
             zones.push_back(z);
             curZone = (int)zones.size() - 1;
         }
@@ -231,9 +236,9 @@ void Tracker::onLoaded(const std::string& name, double sec, const LogLine& l) {
     if (pending == Pending::Zone && curZone >= 0) {
         Zone& z = zones[curZone];
         z.name = name;
-        bool again = alreadyCounted(z.leftTick, l.tick);
+        bool again = replaying && alreadyCounted(z.leftTick, l.tick);
         if (z.entries == 0) z.firstEnter = l.time;
-        if (campaignStartTime.empty()) campaignStartTime = l.time;
+        if (campaignStartTime.empty()) campaignStartTime = l.time, campaignStartDate = l.date;
         z.lastEnter = l.time;
         bool running = cmpClock == Clock::Running;
         if (!again) {
@@ -262,7 +267,7 @@ void Tracker::onLoaded(const std::string& name, double sec, const LogLine& l) {
             cur.hideoutReturns++;
         }
     }
-    bool again = hasCurrent && alreadyCounted(cur.countedTick, l.tick);
+    bool again = replaying && hasCurrent && alreadyCounted(cur.countedTick, l.tick);
     if (pending == Pending::SubArea && hasCurrent && curSub >= 0 && curSub < (int)cur.subs.size() && !again)
         cur.subs[curSub].entries++;
     if (pending == Pending::Run || pending == Pending::SubArea) {

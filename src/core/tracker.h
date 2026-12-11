@@ -8,6 +8,8 @@
 
 #include "log_line.h"
 
+class AreaTable;
+
 enum class RunState { Loading, Active, Paused, Finished };
 enum class EndReason { None, NewSeed, Manual };
 
@@ -90,6 +92,14 @@ public:
     std::string lastTime;
     std::function<void()> onHistoryChanged;
     std::function<void(const std::string& name, int level, const LogLine& l)> onLevelUp;  // ": Name (Class) is now level N"
+    // true while the start-up replay re-reads lines that a stored run or zone may have counted already
+    // (crash, app restart). Only then is a stored tick taken as "already counted"; outside it a tick from before
+    // a reboot would be read as one from the future.
+    bool replaying = false;
+    // A tracker on another thread (import) must not touch the shared name tables: it names zones from its own copy
+    // and collects the ids no table has in newTableIds, for the UI thread to add. nullptr = the shared tables.
+    const AreaTable* ownZoneNames = nullptr;
+    std::vector<std::string> newTableIds;
     bool sawLoadingScreen = false;  // this log session has [LOADING SCREEN] lines (older game versions don't);
         // set from outside when reading starts in the middle of a log
 
@@ -123,7 +133,8 @@ public:
     // "Save and Clear" / start after a stop: a clean run from zero. A campaign zone the player is in
     // right now becomes its first row.
     std::string campaignStartTime;  // wall clock of the reset (or first zone)
-    void resetCampaign(uint32_t tick, const std::string& time);
+    std::string campaignStartDate;  // its date (2026/12/11), "" in runs saved by older versions
+    void resetCampaign(uint32_t tick, const std::string& time, const std::string& date = "");
 
     // Campaign clock, controlled by the user (hotkeys and buttons on the Campaign tab).
     // Paused: zones are still listed but no time is counted. Stopped: the run is finished and frozen,
