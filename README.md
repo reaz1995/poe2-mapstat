@@ -496,15 +496,16 @@ SHA-256 digest from GitHub), replace themselves and restart. The repository must
 
 ### Updating the game data
 
-`zones.txt`, `acts.txt` and the experience tables (`src/core/experience_tables.inc`) are made from the game files with
-[Poe2 | GgpkTool](../ggpk/Poe2GgpkTool): `exports.txt` here holds the `[maptracker]` group (open it in GgpkTool under
-Exports -> Config, then **Store**, or `ggpkcli store <game> @maptracker --groups exports.txt`), then
+`zones.txt`, `acts.txt`, the experience tables (`src/core/experience_tables.inc`) and the list of areas the game
+dropped (`src/core/retired_areas.inc`) are made from the game files with [Poe2 | GgpkTool](../ggpk/Poe2GgpkTool): a
+local `exports.txt` holds the `[maptracker]` group (open it in GgpkTool under Exports -> Config, then **Store**, or
+`ggpkcli store <game> @maptracker --groups exports.txt`), then
 
 ```
 python3 tools/update_from_game.py <store folder>/<league>/<patch>
 ```
 
-(`tools/` holds local helper scripts and is not in the repository.)
+(`tools/` and `exports.txt` are local helpers and are not in the repository.)
 
 updates the tables (game names win, new ids are added in campaign order, ids the game dropped are kept for old
 sessions), regenerates the experience tables and writes `tools/campaign_reference.md` (every act's zones with level
@@ -545,7 +546,6 @@ src/app/       Windows UI
 themes/        built-in themes (baked into the exe)
 tables/        zone and act names (baked into the exe; made from the game files, see Zone and act names)
 tests/         core_tests.cpp: tests of src/core (Linux / WSL, see Build)
-exports.txt    the [maptracker] group of game files for Poe2 | GgpkTool
 download/      files to share: StepsPresets, Layouts/<Act>/<Zone>
 cmake/         build helpers
 VERSION        app version; a new version pushed to main is released by .github/workflows/release.yml

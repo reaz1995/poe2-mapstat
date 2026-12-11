@@ -39,6 +39,7 @@ Client.txt
 
 # helper scripts (zone tables from the game files, download folders, log replay, icon): kept locally
 tools/
+exports.txt
 
 # editors / tools
 .vscode/
