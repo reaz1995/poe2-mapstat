@@ -1,6 +1,6 @@
 // Layouts tab: screenshots of zone layouts, kept in %APPDATA%\Poe2MapStat\layouts\<group>\<zone>\: outlines as
 // "<seed>.png", graphs as "graph.png" / "graph_1.png" ..., other screenshots as "<date>.png"; newest first.
-// Left: acts (old Interludes only for players who had them) and maps, one expanded at a time, with their zones.
+// Left: the acts and maps the game has now (src/core/retired_areas.inc leaves the old ones out), one expanded at a time, with their zones.
 // Right: thumbnails of the selected zone; a click opens the picture in the Windows viewer, a right click shows more.
 // The hotkey saves the whole game window, or (Options) starts the Windows snipping tool (ms-screenclip:) and saves
 // the snip it puts on the clipboard; either goes to the zone the player is in. Snips of the map overlay become the
@@ -34,15 +34,14 @@ struct Group {
 
 
 
-std::vector<Group> kGroups;  // acts by number, then old interludes, then "Maps" (filled from the log and from disk)
+std::vector<Group> kGroups;  // acts by number, then "Maps" (filled from the log and from disk)
 int kGroupCount = 0, kMaps = 0;
 
-// "Act 5" -> (0, 5), "Interlude 2" -> (1, 2), anything else -> (-1, 0)
+// "Act 5" -> (0, 5), anything else -> (-1, 0)
 std::pair<int, int> groupKey(const std::wstring& n) {
-    for (auto [kind, prefix] : {std::pair{0, L"Act "}, {1, L"Interlude "}}) {
-        size_t len = wcslen(prefix);
-        if (n.size() > len && n.compare(0, len, prefix) == 0 && iswdigit(n[len])) return {kind, _wtoi(n.c_str() + len)};
-    }
+    const wchar_t* prefix = L"Act ";
+    size_t len = wcslen(prefix);
+    if (n.size() > len && n.compare(0, len, prefix) == 0 && iswdigit(n[len])) return {0, _wtoi(n.c_str() + len)};
     return {-1, 0};
 }
 
@@ -62,18 +61,20 @@ std::wstring actGroupName(const std::string& key) {
     return W(n.empty() ? baseActKey(key) : n);
 }
 
-// Act keys the tables keep for old sessions although the game no longer has them.
-bool retiredAct(const std::string& key) { return key == "P1" || key == "P2" || key == "P3"; }
-// A zone of this act was seen in the log (its level or name is known).
-bool seenAct(const std::string& key) {
-    for (auto& [id, lv] : g.areaLevels)
-        if (baseActKey(actKeyOf(id)) == key) return true;
-    for (auto& [id, n] : g.areaNames)
-        if (baseActKey(actKeyOf(id)) == key) return true;
-    return false;
+// A zone name only areas the game no longer has use (an old map, an Interlude zone): its folder is left out.
+bool retiredName(const std::wstring& name) {
+    std::wstring k = nameKey(name);
+    bool retired = false;
+    for (auto& [id, zn] : zoneTable().entries())
+        if (nameKey(W(g.nameOf(id))) == k) {
+            if (!isRetiredArea(id)) return false;
+            retired = true;
+        }
+    return retired;
 }
 
-// The groups: the acts of acts.txt in its order (old Interludes only for players who had them), other act folders found on disk, and Maps.
+// The groups: the acts of acts.txt in its order (acts the game no longer has, the Interludes, left out), other act
+// folders found on disk, and Maps.
 void groups(const std::wstring& extra = L"") {
     std::vector<std::pair<std::wstring, std::string>> names;  // group name, act key
     auto add = [&](const std::wstring& n, const std::string& key) {
@@ -107,18 +108,23 @@ void groups(const std::wstring& extra = L"") {
                 if (nameKey(x) == nameKey(z)) return true;
             return false;
         };
-        if (!key.empty())  // zones.txt in its order
+        bool retired = false;  // the act has zones, all of them gone from the game
+        if (!key.empty()) {  // zones.txt in its order
             for (auto& [id, zn] : zoneTable().entries())
                 if (baseActKey(actKeyOf(id)) == key && zn.rfind("[", 0) != 0) {  // not the unused "[DNT] ..." ones
+                    if (isRetiredArea(id)) {
+                        retired = true;
+                        continue;
+                    }
                     std::wstring z = W(g.nameOf(id));
                     if (!have(z)) gr.zones.push_back(z);
                 }
+            if (!gr.zones.empty()) retired = false;
+        }
+        if (retired) continue;
         // an act no zone has yet (a new act the tables list before its zones) only shows once its folder exists
         bool folder = GetFileAttributesW((layoutsDir() + L"\\" + n).c_str()) != INVALID_FILE_ATTRIBUTES;
         if (!key.empty() && gr.zones.empty() && !folder && W(key) != extra) continue;
-        // acts the game no longer has (the Interludes, patch 0.5) show only for players who have them: a folder
-        // with their layouts, or a zone of theirs in the log
-        if (retiredAct(key) && !folder && !seenAct(key)) continue;
         kGroups.push_back(gr);
     }
     kGroups.push_back({L"Maps", {}, ""});
@@ -338,7 +344,7 @@ void renameOld(const std::wstring& dir) {
     for (auto& gp : graphs) MoveFileW(gp.c_str(), graphPath(dir).c_str());
 }
 
-// Group of an area id: the act or interlude, Maps for other areas (sub-areas too), -1 for hideouts.
+// Group of an area id: the act, Maps for other areas (sub-areas too), -1 for hideouts.
 int groupOf(const std::string& id) {
     groups();  // a new act (added to acts.txt by the tracker) gets its group
     if (id.empty() || Tracker::isHideout(id)) return -1;
@@ -375,13 +381,13 @@ void buildZones() {
     };
     for (auto& z : kGroups[gOpen].zones) gZones.push_back(z);
     for (auto& kv : g.areaNames) {  // zones seen in the log
-        if (groupOf(kv.first) != gOpen) continue;
+        if (groupOf(kv.first) != gOpen || isRetiredArea(kv.first)) continue;
         if (gOpen == kMaps && kv.first.rfind("Map", 0) != 0) continue;  // only real maps
         std::wstring n = W(g.nameOf(kv.first));
         if (!n.empty() && !have(n)) extra.push_back(n);
     }
     for (auto& d : listDir(layoutsDir() + L"\\" + kGroups[gOpen].name, true))
-        if (!have(d)) extra.push_back(d);
+        if (!have(d) && !retiredName(d)) extra.push_back(d);
     std::sort(extra.begin(), extra.end(), [](auto& a, auto& b) { return lowerW(a) < lowerW(b); });
     gZones.insert(gZones.end(), extra.begin(), extra.end());
     if (gOpen == kMaps) std::sort(gZones.begin(), gZones.end(), [](auto& a, auto& b) { return lowerW(a) < lowerW(b); });

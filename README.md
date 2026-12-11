@@ -191,7 +191,7 @@ Screenshots of zone and map layouts, to remember where the exit or the boss was.
 you take them yourself as you play, or import a set someone else has already made (shared ones go into
 [download/Layouts](download/Layouts)).
 
-On the left there is one group per act (the old Interludes only if you have layouts or played them), plus Maps, with the zones of the open group. Click a zone to see
+On the left there is one group per act of the current game, plus the maps on the atlas, with the zones of the open group. Click a zone to see
 its pictures, newest first. It works like Explorer: click selects, double-click (or Enter) opens the picture, F2
 renames, Delete moves it to the Recycle Bin, right-click adds *Show in folder*. Pictures dragged onto the tab are
 copied into the zone. Changes made in Explorer show up by themselves.
@@ -523,7 +523,7 @@ src/core/      tracker, experience, layout outlines and points graph; no Windows
   levelups          level ups of a character: read from the log, kept per character
   steps             Steps tab text: zones and steps, which to show, done / undo
   dds               the game's .dds pictures (uncompressed, BC1-BC7) for step icons
-  area_tables       zone / act name tables (key = name), act key of an area id, retired names, baked order
+  area_tables       zone / act name tables (key = name), act key of an area id, retired names and areas, baked order
   string_util       small string helpers
   outline / outline_graph   layout outlines (joining screenshots, labels) and the points graph
   area_names        area id -> display name (learned from the log, kept in areas.txt)

@@ -7,6 +7,7 @@
 #   acts                  act numbers -> tables/acts.txt
 #   experiencelevels      total experience per character level -> src/core/experience_tables.inc
 #   defaultmonsterstats   monster base experience per monster level -> src/core/experience_tables.inc
+#   endgamemaps           the maps on the atlas -> src/core/retired_areas.inc, download/Layouts/Maps
 #   quest                 quest names, acts and icons -> tools/campaign_reference.md (writing steps)
 #   art/2dart/questicons/ quest icons for steps lines ([Art/2DArt/QuestIcons/...dds])
 [maptracker]
@@ -15,5 +16,6 @@ data/balance/acts.datc64
 data/balance/experiencelevels.datc64
 data/balance/defaultmonsterstats.datc64
 data/balance/quest.datc64
+data/balance/endgamemaps.datc64
 art/2dart/questicons/
 art/textures/interface/2d/2dart/uiimages/ingame/worldpanelwaypointicon.dds

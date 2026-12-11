@@ -139,7 +139,8 @@ static void testStepsParse() {
 static void testPresets() {
     loadTables();
     std::set<std::string> names;
-    for (auto& [k, v] : zoneTable().entries()) names.insert(steps::lower(v));
+    for (auto& [k, v] : zoneTable().entries())
+        if (!isRetiredArea(k)) names.insert(steps::lower(v));  // zones of the current game only
     int files = 0;
     for (auto& e : fs::directory_iterator("download/StepsPresets")) {
         if (e.path().extension() != ".yaml") continue;
@@ -155,7 +156,7 @@ static void testPresets() {
             CHECK(!s.text.empty());
         }
     }
-    CHECK(files >= 3);
+    CHECK(files == 1);  // only the current campaign preset is shared
 }
 
 static void testTrackerMaps() {
@@ -354,7 +355,7 @@ static void testReplayAndOldSaves() {
 // the campaign presets: one block per zone (no second plain block), every zone with monster data has exactly one
 // Damage and one Defence note, icons parse with (op) on either side
 static void testPresetNotes() {
-    for (const char* f : {"download/StepsPresets/Campaign - Acts 1-6.yaml", "download/StepsPresets/test_Campaign - Acts 1-6.yaml"}) {
+    for (const char* f : {"download/StepsPresets/Campaign - Acts 1-6.yaml"}) {
         std::istringstream in(readFile(f));
         std::set<std::string> zones;
         std::string zone, l;
@@ -381,6 +382,22 @@ static void testPresetNotes() {
     CHECK(da.steps[1].optional && da.steps[1].icon == "Art/x.dds" && da.steps[1].text == "Buy");
 }
 
+// areas the game dropped (Interludes, maps off the atlas) are known; the current ones are not; the shared layout
+// folders hold no dropped map
+static void testRetiredAreas() {
+    for (const char* id : {"P1_1", "P3_Town", "MapArroyo", "MapLeaguePortal"}) CHECK(isRetiredArea(id));
+    for (const char* id : {"G1_1", "G6_1", "C_G1_2", "MapDecay", "MapAugury", "", "Z"}) CHECK(!isRetiredArea(id));
+    std::set<std::string> live, dropped;
+    for (auto& [id, n] : zoneTable().entries()) (isRetiredArea(id) ? dropped : live).insert(n);
+    for (auto& e : fs::directory_iterator("download/Layouts/Maps")) {
+        std::string n = e.path().filename().string();
+        bool gone = dropped.count(n) && !live.count(n);
+        if (gone) printf("  Layouts/Maps/%s: not in the game\n", n.c_str());
+        CHECK(!gone);
+    }
+    CHECK(!fs::exists("download/Layouts/Interlude 1"));
+}
+
 int main() {
     if (!fs::exists("tables/zones.txt")) {
         printf("run from the repo root\n");
@@ -391,6 +408,7 @@ int main() {
     testExperience();
     testStepsParse();
     testPresets();
+    testRetiredAreas();
     testTrackerMaps();
     testTrackerCampaign();
     testFixes();

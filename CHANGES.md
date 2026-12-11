@@ -1,6 +1,7 @@
 - Act 5 and Act 6 (patch 0.5): zone and act names, monster experience and layout folders follow the game files
-- Steps: new campaign preset "Acts 1-6" with short steps (goal, where to go, rewards) and a note per zone with the best damage and defences; the carry run covers Acts 5-6
+- Steps: new campaign preset "Acts 1-6" with short steps (goal, where to go, rewards) and a note per zone with the best damage and defences (it replaces the old presets)
 - Steps: icons before a line (game .dds files or pictures, Options > Imports > Import icons)
+- Layouts: only the acts, zones and atlas maps of the current game (the Interludes and dropped maps are gone)
 - Layouts: one graph per base layout of a zone; Previous / Next layout hotkeys; hotkeys grouped by Campaign, Layout and Steps
 - Overlays: right font size from the start; double-click the StepsOverlay to open that step in the editor
 - Removed the "good exp area" line (the game files do not say which zones level well)

@@ -9,8 +9,9 @@ out/
 *.res
 compile_commands.json
 
-# machine-specific config: toolchain path, deploy folder, GitHub repo (see .env.example)
+# machine-specific config: toolchain path, deploy folder, GitHub repo (see .env.example, which is shared)
 .env
+.envrc
 
 # app data (normally in %APPDATA%\Poe2MapStat - never commit personal play data)
 settings.ini

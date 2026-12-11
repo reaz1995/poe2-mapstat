@@ -1,6 +1,8 @@
 #include "area_tables.h"
 
+#include <algorithm>
 #include <cctype>
+#include <cstring>
 #include <sstream>
 
 #include "string_util.h"
@@ -112,6 +114,14 @@ AreaTable& zoneTable() {
 AreaTable& actTable() {
     static AreaTable t;
     return t;
+}
+
+#include "retired_areas.inc"
+
+bool isRetiredArea(const std::string& id) {
+    auto end = kRetiredAreas + kRetiredAreaCount;
+    auto it = std::lower_bound(kRetiredAreas, end, id, [](const char* a, const std::string& b) { return a < b; });
+    return it != end && id == *it;
 }
 
 std::string actKeyOf(const std::string& a) {

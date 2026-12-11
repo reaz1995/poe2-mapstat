@@ -49,4 +49,8 @@ AreaTable& actTable();
 
 // "G1_2" -> "G1", "C_G2_3" -> "C_G2", "P1_4" -> "P1"; "" for areas outside the campaign
 std::string actKeyOf(const std::string& areaId);
+
+// An area id the game no longer has, or a map it no longer puts on the atlas (src/core/retired_areas.inc, made by
+// tools/update_from_game.py). The tables keep their names for old sessions; Layouts leaves them out.
+bool isRetiredArea(const std::string& areaId);
 bool knownName(const std::string& name);  // not empty and not "unknown"
