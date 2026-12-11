@@ -79,7 +79,8 @@ bool readFileAnyCase(const std::wstring& path, std::string& out) {
     return readFile(path, out) || readFile(matchCase(path), out);
 }
 
-bool isFull(const std::wstring& p) { return (p.size() > 1 && p[1] == L':') || p.rfind(L"\\\\", 0) == 0; }
+// a drive path (C:\...); network paths are not used (resolve() strips leading backslashes)
+bool isFull(const std::wstring& p) { return p.size() > 1 && p[1] == L':'; }
 
 std::wstring resolve(std::wstring p) {
     for (auto& c : p)

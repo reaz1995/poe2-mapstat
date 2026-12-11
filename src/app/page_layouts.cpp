@@ -73,7 +73,7 @@ bool seenAct(const std::string& key) {
     return false;
 }
 
-// The groups: the acts and interludes of acts.txt in its order, other act folders found on disk, and Maps.
+// The groups: the acts of acts.txt in its order (old Interludes only for players who had them), other act folders found on disk, and Maps.
 void groups(const std::wstring& extra = L"") {
     std::vector<std::pair<std::wstring, std::string>> names;  // group name, act key
     auto add = [&](const std::wstring& n, const std::string& key) {
@@ -109,7 +109,7 @@ void groups(const std::wstring& extra = L"") {
         };
         if (!key.empty())  // zones.txt in its order
             for (auto& [id, zn] : zoneTable().entries())
-                if (baseActKey(actKeyOf(id)) == key) {
+                if (baseActKey(actKeyOf(id)) == key && zn.rfind("[", 0) != 0) {  // not the unused "[DNT] ..." ones
                     std::wstring z = W(g.nameOf(id));
                     if (!have(z)) gr.zones.push_back(z);
                 }

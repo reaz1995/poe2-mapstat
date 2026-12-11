@@ -4,15 +4,34 @@ by [Rez](https://github.com/reaz1995)
 
 [![Buy Me A Coffee](https://img.shields.io/badge/Buy%20Me%20a%20Coffee-ffdd00?style=for-the-badge&logo=buy-me-a-coffee&logoColor=black)](https://buymeacoffee.com/reaz1995)
 
-A small Windows companion for **Path of Exile 2** that times your maps and campaign zones and tracks your experience
-by reading the game's log file (`LatestClient.txt`). No game memory reading, no input automation (except the optional
-chat-command buttons and hotkeys), nothing sent anywhere - it only reads the log the game writes anyway.
+A small Windows app for **Path of Exile 2**. It times your maps and campaign zones, shows how fast you level, and
+keeps your leveling notes on an overlay next to the game. It only reads the log file the game writes anyway
+(`LatestClient.txt`): it does not touch the game, and nothing leaves your PC.
 
 [![Showcase video](https://img.youtube.com/vi/MdSfjhtqrus/hqdefault.jpg)](https://www.youtube.com/watch?v=MdSfjhtqrus)
 
 *The showcase video on YouTube: click the picture to watch.*
 
 ---
+
+## Get started
+
+1. **Download** `Poe2MapStat.exe` from the [latest release](https://github.com/reaz1995/poe2-mapstat/releases/latest)
+   and run it. There is no installer. If Windows says *"Windows protected your PC"*: *More info → Run anyway*.
+2. **Play.** The app finds the game's log by itself. Enter a map or a campaign zone and its timer starts; the
+   **MapTimerOverlay** shows it on top of the game.
+3. **Leveling a new character?** Open **Steps → Import...** and pick the campaign walkthrough
+   ([Campaign - Acts 1-6](download/StepsPresets)), then turn on the **StepsOverlay** in Options (⚙). It shows what to do
+   in the zone you are in: the goal, where to go next, the rewards, and the best damage and defences for the zone.
+
+Good to know:
+
+- After the first start the app opens hidden in the **tray** (the icon next to the clock). Click it to open the
+  window; X only hides it. *Exit app* is in Options.
+- The overlays let clicks through to the game. Hold **Alt** to move or use them.
+- Everything is saved every 10 seconds. A reset never deletes anything and can be undone (see
+  [Sessions](#sessions-reset-and-restore)).
+- Only one copy runs at a time. Updates are offered on start (Options → *Check for updates on start*).
 
 ## What it does
 
@@ -370,34 +389,6 @@ name), its folded section opened. The height follows the steps; drag the top or 
 (right-click → *Fit height to steps* goes back), the sides for the width. On its first start it is placed right of the
 MapTimerOverlay.
 
-## Zone and act names
-
-Every name of a zone or an act (Campaign tab and its act pills, Layouts folders, overlays, steps, level ups) comes from
-two tables, `key = name` per line:
-
-| Table | Key | Example |
-|---|---|---|
-| `tables/zones.txt` | area id | `G1_2 = Clearfell`, `MapAugury = Augury` |
-| `tables/acts.txt` | start of the area ids (`G1_2` -> `G1`, `C_G1_2` -> `C_G1`, `P1_3` -> `P1`) | `G1 = Act 1`, `G5 = Act 5` |
-
-`unknown` = not known yet: a zone shows the name the game's log gave (or its id), an act shows its key (`G5`). The
-repo's tables are baked into the exe; the app keeps an editable copy in `%APPDATA%\Poe2MapStat\tables`. Names typed
-there are used at once (layout folders are renamed); `unknown` there is filled in by a newer app version; area ids the
-game shows that no table has are added as `unknown`.
-
-`zones.txt`, `acts.txt` and the experience tables (`src/core/experience_tables.inc`) are made from the game files with
-[Poe2 | GgpkTool](../ggpk/Poe2GgpkTool): `exports.txt` here holds the `[maptracker]` group (open it in GgpkTool under
-Exports -> Config, then **Store**, or `ggpkcli store <game> @maptracker --groups exports.txt`), then
-
-```
-python3 tools/update_from_game.py <store folder>/<league>/<patch>
-```
-
-updates the tables (game names win, new ids are added in campaign order, ids the game dropped are kept for old
-sessions), regenerates the experience tables and writes `tools/campaign_reference.md` (every act's zones with level
-and waypoint, its quests with their icons, ready for steps lines) and `tools/game_report.md` (what changed, and what
-still needs a hand: area ids in the code, `kZoneRanges`, steps presets naming zones the game no longer has).
-
 ## Sessions, reset and restore
 
 Everything is saved in `%APPDATA%\Poe2MapStat\sessions\` every 10 seconds and when the app closes, as three files:
@@ -435,16 +426,32 @@ are supported too.
 Every tab has **Export to CSV**: it saves exactly what the list shows (current sorting, filter and search, hidden
 columns left out) as a CSV file that opens in Excel / LibreOffice / Google Sheets.
 
-## Install
+## Zone and act names
 
-Download `Poe2MapStat.exe` from the [latest release](https://github.com/reaz1995/poe2-mapstat/releases/latest) and run it - no installer, no extra files. On the first start the
-window opens; after that the app starts in the tray (icon next to the clock). Only one copy runs at a time.
+Every name of a zone or an act (Campaign tab and its act pills, Layouts folders, overlays, steps, level ups) comes from
+two tables, `key = name` per line:
 
-Windows may show *"Windows protected your PC"* for an unsigned exe from the internet: *More info → Run anyway*.
+| Table | Key | Example |
+|---|---|---|
+| `tables/zones.txt` | area id | `G1_2 = Clearfell`, `MapAugury = Augury` |
+| `tables/acts.txt` | start of the area ids (`G1_2` -> `G1`, `C_G1_2` -> `C_G1`, `P1_3` -> `P1`) | `G1 = Act 1`, `G5 = Act 5` |
 
----
+`unknown` = not known yet: a zone shows the name the game's log gave (or its id), an act shows its key (`G5`). The
+repo's tables are baked into the exe; the app keeps an editable copy in `%APPDATA%\Poe2MapStat\tables`. Names typed
+there are used at once (layout folders are renamed); `unknown` there is filled in by a newer app version; area ids the
+game shows that no table has are added as `unknown`.
 
-## Build (WSL + llvm-mingw)
+## Data and privacy
+
+`%APPDATA%\Poe2MapStat\` contains `settings.ini`, `areas.txt`, `sessions\`, `layouts\` and `levelups\`. Nothing leaves your PC; the only network
+access is the optional update check against the GitHub repository the exe was built for. The game logs contain your
+character name, chat and IP addresses - they are git-ignored and never uploaded.
+
+## For developers
+
+Nothing here is needed to use the app.
+
+### Build (WSL + llvm-mingw)
 
 ```bash
 cp .env.example .env            # once: LLVM_MINGW_DIR, DEPLOY_DIR, GITHUB_REPO
@@ -470,16 +477,16 @@ Linux / WSL from the repo root:
 mkdir -p build-tests && g++ -std=c++20 -O1 -Isrc/core tests/core_tests.cpp src/core/*.cpp -o build-tests/core_tests && build-tests/core_tests
 ```
 
-### Releasing an update
+#### Releasing an update
 
-The version lives in the `VERSION` file (e.g. `1.2.2`); CMake reads it for the app.
+The version lives in the `VERSION` file (e.g. `1.3.0`); CMake reads it for the app.
 
 1. Change `VERSION` to the new version.
 2. Overwrite `CHANGES.md` with what changed in this version (one `- ` line per change).
 3. Commit and push to `main`.
 
 `.github/workflows/release.yml` then builds the Release exe on GitHub (llvm-mingw on Linux, `GITHUB_REPO` set to this
-repository) and publishes the release `v1.2.2` with `Poe2MapStat.exe` attached and `CHANGES.md` as the release notes (the app shows them when it offers the update; without
+repository) and publishes the release `v1.3.0` with `Poe2MapStat.exe` attached and `CHANGES.md` as the release notes (the app shows them when it offers the update; without
 `CHANGES.md` GitHub generates notes from the commits).
 A push that doesn't change the version does nothing. It can also be started by hand under *Actions → Release → Run
 workflow*.
@@ -487,7 +494,24 @@ workflow*.
 Installed copies find it on start (or with *Check for updates*), download it over HTTPS, check it (exe header, size,
 SHA-256 digest from GitHub), replace themselves and restart. The repository must be public.
 
-## Project structure
+### Updating the game data
+
+`zones.txt`, `acts.txt` and the experience tables (`src/core/experience_tables.inc`) are made from the game files with
+[Poe2 | GgpkTool](../ggpk/Poe2GgpkTool): `exports.txt` here holds the `[maptracker]` group (open it in GgpkTool under
+Exports -> Config, then **Store**, or `ggpkcli store <game> @maptracker --groups exports.txt`), then
+
+```
+python3 tools/update_from_game.py <store folder>/<league>/<patch>
+```
+
+(`tools/` holds local helper scripts and is not in the repository.)
+
+updates the tables (game names win, new ids are added in campaign order, ids the game dropped are kept for old
+sessions), regenerates the experience tables and writes `tools/campaign_reference.md` (every act's zones with level
+and waypoint, its quests with their icons, ready for steps lines) and `tools/game_report.md` (what changed, and what
+still needs a hand: area ids in the code, `kZoneRanges`, steps presets naming zones the game no longer has).
+
+### Project structure
 
 ```
 src/core/      tracker, experience, layout outlines and points graph; no Windows dependencies (also built on Linux)
@@ -498,7 +522,9 @@ src/core/      tracker, experience, layout outlines and points graph; no Windows
   experience        experience table, safe range, area and penalty multipliers
   levelups          level ups of a character: read from the log, kept per character
   steps             Steps tab text: zones and steps, which to show, done / undo
-  area_tables       zone / act name tables (key = name), act key of an area id
+  dds               the game's .dds pictures (uncompressed, BC1-BC7) for step icons
+  area_tables       zone / act name tables (key = name), act key of an area id, retired names, baked order
+  string_util       small string helpers
   outline / outline_graph   layout outlines (joining screenshots, labels) and the points graph
   area_names        area id -> display name (learned from the log, kept in areas.txt)
   tracker_store     saving / loading MapSession, CampaignSession and SummarySession files
@@ -514,20 +540,17 @@ src/app/       Windows UI
   overlay_timer / overlay_cmdbar / overlay_graph (graph / outline overlay) / overlay_steps / overlay_common
   import            Load past Map session events (+ custom range dialog)
   area_tables_ui    loads / saves the name tables (%APPDATA%\Poe2MapStat\tables), follows edits
+  icons             step icons: finding, loading and drawing them, Import icons
   theme_ui, tray, csv_export, update_ui, util, state
 themes/        built-in themes (baked into the exe)
-tables/        zone and act names (baked into the exe; tools/update_from_game.py makes them from the game files)
-download/      files to share: StepsPresets, Layouts/<Act>/<Zone> (tools/update_from_game.py makes the folders)
+tables/        zone and act names (baked into the exe; made from the game files, see Zone and act names)
+tests/         core_tests.cpp: tests of src/core (Linux / WSL, see Build)
+exports.txt    the [maptracker] group of game files for Poe2 | GgpkTool
+download/      files to share: StepsPresets, Layouts/<Act>/<Zone>
 cmake/         build helpers
 VERSION        app version; a new version pushed to main is released by .github/workflows/release.yml
 CHANGES.md     release notes of the current version (overwritten for each release)
 ```
-
-## Data and privacy
-
-`%APPDATA%\Poe2MapStat\` contains `settings.ini`, `areas.txt`, `sessions\`, `layouts\` and `levelups\`. Nothing leaves your PC; the only network
-access is the optional update check against the GitHub repository the exe was built for. The game logs contain your
-character name, chat and IP addresses - they are git-ignored and never uploaded.
 
 ## License
 

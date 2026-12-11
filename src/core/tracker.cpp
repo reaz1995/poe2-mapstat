@@ -1,4 +1,5 @@
 // Tracker: feeds log lines, classifies areas and switches between maps, sub-areas, hideouts and campaign zones.
+#include <algorithm>
 #include <cstdlib>
 
 #include "area_tables.h"
@@ -126,7 +127,8 @@ void Tracker::onGenerate(const std::string& area, int level, uint32_t seed, cons
     if (isCampaign(area)) {
         // ids no table has yet go into the tables as "unknown" (the user / a newer app fills them in)
         if (ownZoneNames) {
-            if (!ownZoneNames->has(area)) newTableIds.push_back(area);
+            if (!ownZoneNames->has(area) && std::find(newTableIds.begin(), newTableIds.end(), area) == newTableIds.end())
+                newTableIds.push_back(area);
         } else {
             bool newZone = zoneTable().add(area), newAct = actTable().add(actKeyOf(area));
             if (newZone || newAct) tablesChanged = true;

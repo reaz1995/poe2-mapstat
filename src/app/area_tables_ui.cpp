@@ -42,54 +42,9 @@ void save(bool acts) {
     gStamp[acts] = stamp(pathOf(acts));
 }
 
-// Names an older app baked in that the game has since changed: a user copy still holding one gets the baked name.
-// Names the user typed themselves are kept. Add the "renamed" lines of tools/game_report.md here.
-struct Retired {
-    const char *key, *oldName;
-};
-const Retired kRetiredActNames[] = {{"G6", "Interlude"}};  // G6 was the Interlude world map, now Act 6
-const Retired kRetiredZoneNames[] = {{"MapMezzanine", "Mezzanine"}};  // the game calls it Decay now
-
-template <size_t N>
-std::string unretired(const Retired (&list)[N], const std::string& key, const std::string& name,
-                      const AreaTable& base) {
-    for (auto& r : list)
-        if (key == r.key && name == r.oldName) {
-            std::string b = base.name(key);
-            return b.empty() ? name : b;
-        }
-    return name;
-}
-
-// zones: retired names replaced, order kept. true when anything changed
-bool followBakedZones(AreaTable& mine, const AreaTable& base) {
-    AreaTable out;
-    bool changed = false;
-    for (auto& [k, v] : mine.entries()) {
-        std::string n = unretired(kRetiredZoneNames, k, v, base);
-        changed |= n != v;
-        out.add(k, n);
-    }
-    if (changed) mine = out;
-    return changed;
-}
-
-// The baked acts in their order with the user's names (retired ones replaced), then the user's own keys: new acts
-// (G5, G6) land in campaign order instead of after the Cruel keys. true when anything changed.
-bool followBakedActs(AreaTable& mine, const AreaTable& base) {
-    AreaTable out;
-    for (auto& [k, v] : base.entries()) {
-        std::string name = v;
-        for (auto& e : mine.entries())
-            if (e.first == k) name = e.second;
-        name = unretired(kRetiredActNames, k, name, base);
-        out.add(k, name);
-    }
-    for (auto& [k, v] : mine.entries()) out.add(k, v);
-    if (out.text("") == mine.text("")) return false;
-    mine = out;
-    return true;
-}
+// Names an older app baked in that the game has since changed. Add the "renamed" lines of tools/game_report.md here.
+const std::vector<RetiredName> kRetiredActNames = {{"G6", "Interlude"}};  // the Interlude world map, now Act 6
+const std::vector<RetiredName> kRetiredZoneNames = {{"MapMezzanine", "Mezzanine"}};  // the game calls it Decay
 
 // the AppData copy, with what this app version knows filled in; written back when that changed anything
 void load(bool acts) {
@@ -100,7 +55,8 @@ void load(bool acts) {
     mine.parse(text);
     AreaTable base = baked(acts);
     bool changed = mine.mergeFrom(base) || !exists;
-    changed |= acts ? followBakedActs(mine, base) : followBakedZones(mine, base);
+    changed |= replaceRetired(mine, base, acts ? kRetiredActNames : kRetiredZoneNames);
+    if (acts) changed |= followBakedOrder(mine, base);  // new acts (G5, G6) in campaign order
     // keep ids the tracker added while the file was being read
     for (auto& [k, v] : t.entries()) changed |= mine.add(k, v);
     t = mine;

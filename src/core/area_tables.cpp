@@ -68,6 +68,42 @@ bool AreaTable::mergeFrom(const AreaTable& newer) {
     return changed;
 }
 
+bool AreaTable::rename(const std::string& key, const std::string& name) {
+    for (auto& e : m_e)
+        if (e.first == key) {
+            if (e.second == name) return false;
+            e.second = name;
+            return true;
+        }
+    return false;
+}
+
+bool replaceRetired(AreaTable& mine, const AreaTable& base, const std::vector<RetiredName>& retired) {
+    bool changed = false;
+    for (auto& r : retired) {
+        std::string b = base.name(r.key);
+        if (b.empty() || b == r.oldName) continue;
+        for (auto& [k, v] : mine.entries())
+            if (k == r.key && v == r.oldName) {
+                changed |= mine.rename(k, b);
+                break;
+            }
+    }
+    return changed;
+}
+
+bool followBakedOrder(AreaTable& mine, const AreaTable& base) {
+    AreaTable out;
+    for (auto& [k, v] : base.entries())
+        if (mine.has(k))
+            for (auto& e : mine.entries())
+                if (e.first == k) out.add(k, e.second);
+    for (auto& [k, v] : mine.entries()) out.add(k, v);
+    if (out.text("") == mine.text("")) return false;
+    mine = out;
+    return true;
+}
+
 AreaTable& zoneTable() {
     static AreaTable t;
     return t;

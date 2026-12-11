@@ -10,6 +10,7 @@
 #include <string>
 
 #include "area_tables.h"
+#include "dds.h"
 #include "experience.h"
 #include "log_line.h"
 #include "steps.h"
@@ -249,6 +250,137 @@ static void testFixes() {
     CHECK(c.campaignStartDate == "2026/12/12");
 }
 
+// A DDS file: header with the pixel format, then `data`.
+static std::string ddsFile(int w, int h, uint32_t pfFlags, const char* fourcc, uint32_t bpp, const uint32_t masks[4],
+                           const std::string& data) {
+    std::string b(128, '\0');
+    auto put = [&](size_t at, uint32_t v) {
+        for (int i = 0; i < 4; ++i) b[at + i] = (char)(v >> (8 * i));
+    };
+    b.replace(0, 4, "DDS ");
+    put(4, 124), put(12, (uint32_t)h), put(16, (uint32_t)w), put(76, 32), put(80, pfFlags);
+    if (fourcc) b.replace(84, 4, fourcc);
+    put(88, bpp);
+    for (int i = 0; i < 4; ++i) put(92 + 4 * i, masks ? masks[i] : 0);
+    return b + data;
+}
+
+static void testDds() {
+    const uint32_t m[4] = {0xff, 0xff00, 0xff0000, 0xff000000u};
+    std::string px = {'\x10', '\x20', '\x30', '\x40', '\x50', '\x60', '\x70', '\x7f'};  // 2x1 RGBA by masks
+    dds::Image img;
+    CHECK(dds::decode(ddsFile(2, 1, 0x41, nullptr, 32, m, px), img));
+    CHECK(img.w == 2 && img.h == 1 && img.rgba.size() == 8 && img.rgba[0] == 0x10 && img.rgba[3] == 0x40 &&
+          img.rgba[7] == 0x7f);
+    // BC1 4x4, colour 0 = pure red (565: 0xF800), every index 0
+    std::string bc1 = {'\x00', '\xF8', '\x00', '\x00', '\0', '\0', '\0', '\0'};
+    CHECK(dds::decode(ddsFile(4, 4, 4, "DXT1", 0, nullptr, bc1), img));
+    CHECK(img.w == 4 && img.rgba[0] == 255 && img.rgba[1] == 0 && img.rgba[2] == 0 && img.rgba[3] == 255);
+    // cut short: fails, and `out` keeps what it had
+    dds::Image keep;
+    keep.w = 7;
+    std::string err;
+    CHECK(!dds::decode(ddsFile(4, 4, 4, "DXT1", 0, nullptr, bc1.substr(0, 4)), keep, &err) && keep.w == 7);
+    CHECK(err.find("cut short") != std::string::npos);
+    // a huge header on a tiny file fails without allocating the picture
+    CHECK(!dds::decode(ddsFile(16384, 16384, 4, "DXT5", 0, nullptr, bc1), keep) && keep.rgba.empty());
+    CHECK(!dds::decode(ddsFile(4, 4, 4, "DX10", 0, nullptr, ""), keep));  // DX10 header missing
+    CHECK(!dds::decode("DDS short", keep) && !dds::decode(std::string(200, 'x'), keep));
+}
+
+// name tables of older app versions: retired names follow the game, names the user typed stay, acts get the
+// baked order
+static void testRetiredNames() {
+    AreaTable base, mine;
+    base.parse("G1 = Act 1\nG5 = Act 5\nG6 = Act 6\n");
+    mine.parse("G1 = My Act One\nC_G1 = Act 1 (Cruel)\nG5 = unknown\nG6 = Interlude\n");
+    mine.mergeFrom(base);
+    CHECK(replaceRetired(mine, base, {{"G6", "Interlude"}}));
+    CHECK(mine.name("G6") == "Act 6" && mine.name("G1") == "My Act One" && mine.name("G5") == "Act 5");
+    CHECK(followBakedOrder(mine, base));
+    CHECK(mine.entries()[0].first == "G1" && mine.entries()[1].first == "G5" && mine.entries()[2].first == "G6" &&
+          mine.entries()[3].first == "C_G1");
+    CHECK(!followBakedOrder(mine, base) && !replaceRetired(mine, base, {{"G6", "Interlude"}}));
+
+    AreaTable zb, zm;
+    zb.parse("MapPlaza = Decay\nMapMezzanine = Decay\n");
+    zm.parse("MapZ = Hand typed\nMapMezzanine = Mezzanine\nMapPlaza = Decay\n");
+    CHECK(replaceRetired(zm, zb, {{"MapMezzanine", "Mezzanine"}}));
+    CHECK(zm.name("MapMezzanine") == "Decay" && zm.entries()[0].first == "MapZ" && zm.entries()[1].first == "MapMezzanine");
+    AreaTable typed;
+    typed.parse("MapMezzanine = My name\n");
+    CHECK(!replaceRetired(typed, zb, {{"MapMezzanine", "Mezzanine"}}) && typed.name("MapMezzanine") == "My name");
+}
+
+// the start-up replay may reuse a stored tick; live reading never adds time twice and never from the future
+static void testReplayAndOldSaves() {
+    loadTables();
+    Tracker t;
+    uint32_t tick = 500000;
+    enter(t, tick, "G1_1", 1, 3, "The Riverbank");
+    tick += 60000;
+    enter(t, tick, "G1_town", 15, 1, "Clearfell Encampment");
+    std::string saved = t.serialize();
+    Tracker r;  // the app restarts and replays the log from the zone change
+    r.deserialize(saved);
+    r.replaying = true;
+    uint32_t back = 500000;
+    enter(r, back, "G1_1", 1, 3, "The Riverbank");  // a line the stored zone already counted
+    r.replaying = false;
+    CHECK(r.zones.size() == 2 && r.zones[0].entries == 1);
+    CHECK(r.zones[0].activeMs >= 60000 && r.zones[0].activeMs < 70000);
+
+    // after a PC restart (ticks start again from small values) a zone left before it is closed, not resumed
+    Tracker p;
+    tick = 3u * 3600 * 1000;
+    enter(p, tick, "G1_1", 1, 3, "The Riverbank");
+    tick += 60000;
+    enter(p, tick, "G1_town", 15, 1, "Clearfell Encampment");
+    uint32_t boot = 600000;
+    enter(p, boot, "G1_1", 1, 3, "The Riverbank");
+    CHECK(p.zones[0].closed && p.zones.size() == 3);
+
+    // a campaign saved by an older version: 3-field CAMPAIGN record, no start date
+    Tracker o;
+    o.deserialize("POE2MAPSTAT\t2\nCAMPAIGN\t10:00:00\t0\n");
+    CHECK(o.campaignStartTime == "10:00:00" && o.campaignStartDate.empty());
+    Tracker c;
+    c.resetCampaign(1000, "11:00:00", "2026/12/11");
+    Tracker d;
+    d.replaceCampaign(c);
+    CHECK(d.campaignStartDate == "2026/12/11");
+}
+
+// the campaign presets: one block per zone (no second plain block), every zone with monster data has exactly one
+// Damage and one Defence note, icons parse with (op) on either side
+static void testPresetNotes() {
+    for (const char* f : {"download/StepsPresets/Campaign - Acts 1-6.yaml", "download/StepsPresets/test_Campaign - Acts 1-6.yaml"}) {
+        std::istringstream in(readFile(f));
+        std::set<std::string> zones;
+        std::string zone, l;
+        int dmg = 0, def = 0;
+        bool dup = false, bad = false;
+        auto close = [&] {
+            if (!zone.empty() && (dmg > 1 || def > 1 || dmg != def)) bad = true, printf("  %s: notes of %s\n", f, zone.c_str());
+        };
+        while (std::getline(in, l)) {
+            if (!l.empty() && l[0] != ' ' && l[0] != '#' && l[0] != '+') {
+                close();
+                zone = l, dmg = def = 0;
+                if (l.find("->") == std::string::npos && !zones.insert(l).second) dup = true, printf("  %s: %s twice\n", f, l.c_str());
+            }
+            if (l.rfind("    Damage: ", 0) == 0) ++dmg;
+            if (l.rfind("    Defence: ", 0) == 0) ++def;
+        }
+        close();
+        CHECK(!dup && !bad);
+    }
+    std::string a = "(op) [Art/x.dds] Buy", b = "[Art/x.dds] (op) Buy";
+    auto da = steps::parseDoc("Clearfell\n  " + a + "\n  " + b + "\n");
+    CHECK(da.steps.size() == 2 && da.steps[0].optional && da.steps[0].icon == "Art/x.dds" && da.steps[0].text == "Buy");
+    CHECK(da.steps[1].optional && da.steps[1].icon == "Art/x.dds" && da.steps[1].text == "Buy");
+}
+
 int main() {
     if (!fs::exists("tables/zones.txt")) {
         printf("run from the repo root\n");
@@ -262,6 +394,10 @@ int main() {
     testTrackerMaps();
     testTrackerCampaign();
     testFixes();
+    testDds();
+    testRetiredNames();
+    testReplayAndOldSaves();
+    testPresetNotes();
     printf("%d passed, %d failed\n", gPass, gFail);
     return gFail ? 1 : 0;
 }

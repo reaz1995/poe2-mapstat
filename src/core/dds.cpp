@@ -251,14 +251,20 @@ bool decode(const std::string& bytes, Image& out, std::string* err) {
         return fail("picture format not handled");
     }
 
+    // the size check comes before the picture is allocated: a cut-short file with a huge header must not
+    // allocate gigabytes, and a failed decode leaves `out` as it was
+    if (bytes.size() < data) return fail("picture data cut short");
+    size_t left = bytes.size() - data;
+    bool plain = f == Fmt::RGBA || f == Fmt::BGRA || f == Fmt::BGRX || f == Fmt::Masks;
+    int bw = (w + 3) / 4, bh = (h + 3) / 4;
+    size_t bs = (f == Fmt::BC1 || f == Fmt::BC4) ? 8 : 16;
+    size_t need = plain ? (size_t)w * h * (f == Fmt::Masks ? bpp / 8 : 4) : (size_t)bw * bh * bs;
+    if (left < need) return fail("picture data cut short");
     out.w = w, out.h = h;
     out.rgba.assign((size_t)w * h * 4, 255);
     const uint8_t* src = (const uint8_t*)bytes.data() + data;
-    if (bytes.size() < data) return fail("picture data cut short");
-    size_t left = bytes.size() - data;
-    if (f == Fmt::RGBA || f == Fmt::BGRA || f == Fmt::BGRX || f == Fmt::Masks) {
+    if (plain) {
         int px = f == Fmt::Masks ? (int)bpp / 8 : 4;
-        if (left < (size_t)w * h * px) return fail("picture data cut short");
         // a mask: where its lowest bit is, and how many bits
         auto chan = [](uint32_t v, uint32_t m) -> int {
             if (!m) return -1;
@@ -282,9 +288,6 @@ bool decode(const std::string& bytes, Image& out, std::string* err) {
         }
         return true;
     }
-    int bw = (w + 3) / 4, bh = (h + 3) / 4;
-    size_t bs = (f == Fmt::BC1 || f == Fmt::BC4) ? 8 : 16;
-    if (left < (size_t)bw * bh * bs) return fail("picture data cut short");
     for (int by = 0; by < bh; ++by)
         for (int bx = 0; bx < bw; ++bx) {
             const uint8_t* s = src + ((size_t)by * bw + bx) * bs;

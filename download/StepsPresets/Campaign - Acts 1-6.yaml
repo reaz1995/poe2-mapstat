@@ -15,7 +15,7 @@ The Riverbank
   Go to Clearfell Encampment
   Notes
     Damage: Physical, Cold/Lightning · Bleed
-    Defence: Armour, evasion / block
+    Defence: Armour, Fire res · evasion / block
 
 The Riverbank -> Clearfell Encampment
   Talk to Renly
@@ -35,30 +35,30 @@ Clearfell
   Find The Grelwood
   Notes
     Damage: Physical, Elemental · Bleed
-    Defence: Armour, Cold res, evasion / block
+    Defence: Armour, Cold res · evasion / block
 
 Mud Burrow
   (op) Kill The Devourer
     Reward from Renly: Uncut Support Gem (level 1)
   Notes
     Damage: Physical, Cold/Lightning · Bleed
-    Defence: Armour, evasion / block
+    Defence: Armour · evasion / block
 
 The Grelwood
   (op) Kill The Brambleghast
   Find the Tree of Souls, summon Una
   Find The Red Vale
   Notes
-    Damage: Fire, Physical · Ignite
-    Defence: Armour, evasion / block
+    Damage: Fire (-15%), Physical · Ignite
+    Defence: Armour · evasion / block
 
 The Red Vale
   Activate the 3 Obelisks of Rust, collect the Runes of Power
   Kill The Rust King (guards the last rune)
   Back to town
   Notes
-    Damage: Fire, Physical · Ignite
-    Defence: Armour, evasion / block
+    Damage: Fire (-10%), Physical · Ignite
+    Defence: Armour · evasion / block
 
 The Red Vale -> Clearfell Encampment
   Give the runes to Renly, take the Rune Spikes
@@ -76,34 +76,32 @@ The Grim Tangle
   Go to Cemetery of the Eternals
   Notes
     Damage: Physical, Elemental · Bleed
-    Defence: Armour, evasion / block
+    Defence: Armour · evasion / block
 
 Cemetery of the Eternals
   Talk to Lachlann
   Find the Tomb of the Consort and the Mausoleum of the Praetor
+  Open the Memorial Gate, follow Lachlann
+  Kill Lachlann of Endless Lament
+    Reward: Uncut Support Gem (level 1), Count Lachlann's ring
+  Go to Hunting Grounds (or town first for the ring)
   Notes
     Damage: Physical, Fire/Lightning · Bleed
-    Defence: Armour, Cold res, evasion / block
+    Defence: Armour, Cold res · evasion / block
 
 Tomb of the Consort
   Kill Asinia, the Praetor's Consort
     Pick up her Memorial Key Piece
   Notes
     Damage: Physical, Cold · Bleed
-    Defence: Armour, Fire res, evasion / block
+    Defence: Armour, Fire res · evasion / block
 
 Mausoleum of the Praetor
   Kill Draven, the Eternal Praetor
     Pick up his Memorial Key Piece
   Notes
     Damage: Physical, Fire/Cold · Bleed
-    Defence: Armour, Lightning res, evasion / block
-
-Cemetery of the Eternals
-  Open the Memorial Gate, follow Lachlann
-  Kill Lachlann of Endless Lament
-    Reward: Uncut Support Gem (level 1), Count Lachlann's ring
-  Go to Hunting Grounds (or town first for the ring)
+    Defence: Armour, Lightning res
 
 Cemetery of the Eternals -> Clearfell Encampment
   Give the ring to Una, watch the Hooded One revive
@@ -116,8 +114,8 @@ Hunting Grounds
   (op) Find Freythorn
   Find Ogham Farmlands
   Notes
-    Damage: Fire, Physical · Ignite
-    Defence: Armour, Chaos res, evasion / block
+    Damage: Fire (-15%), Physical · Ignite
+    Defence: Armour · evasion / block
 
 Freythorn
   (op) Cleanse the Ritual Altars, kill the King in the Mists
@@ -126,15 +124,15 @@ Freythorn
     Reward: Vagrant's Brew (+10 maximum life)
   Notes
     Damage: Physical, Fire/Lightning · Bleed
-    Defence: Armour, evasion / block
+    Defence: Armour · evasion / block
 
 Ogham Farmlands
   (op) Find Una's lute in her home
     Reward from Una: Book of Specialisation (2 weapon set passive points)
   Find Ogham Village
   Notes
-    Damage: Fire, Lightning, Physical · Ignite
-    Defence: Armour, evasion / block
+    Damage: Fire (-9%), Lightning (-4%), Physical · Ignite
+    Defence: Armour · evasion / block
 
 Ogham Village
   (op) Find Renly's tools
@@ -146,13 +144,13 @@ Ogham Village
   Go to The Manor Ramparts
   Notes
     Damage: Physical, Cold/Lightning · Bleed
-    Defence: Fire res, Armour, evasion / block
+    Defence: Fire res, Armour · evasion / block
 
 The Manor Ramparts
   Go to Ogham Manor
   Notes
-    Damage: Cold/Lightning, Chaos · Freeze
-    Defence: Armour, evasion / block
+    Damage: Physical, Cold/Lightning · Bleed
+    Defence: Armour · evasion / block
 
 Ogham Manor
   Kill Candlemass, the Living Rite
@@ -161,8 +159,8 @@ Ogham Manor
     Reward: Uncut Support Gem (level 1)
   Back to town
   Notes
-    Damage: Fire · Ignite
-    Defence: Armour, evasion / block
+    Damage: Fire (-3%), Physical · Ignite
+    Defence: Armour · evasion / block
 
 Ogham Manor -> Clearfell Encampment
   (op) Give Count Lachlann's ring to Una if you still have it
@@ -176,8 +174,8 @@ Vastiri Outskirts
     Reward: Uncut Skill Gem (level 5)
   Enter The Ardura Caravan
   Notes
-    Damage: Cold/Lightning, Chaos · Freeze
-    Defence: Armour, Fire res, evasion / block
+    Damage: Physical, Cold/Lightning, Chaos · Bleed
+    Defence: Armour, Fire res · evasion / block
 
 Vastiri Outskirts -> The Ardura Caravan
   Talk to the Hooded One, Sekhema Asala
@@ -185,6 +183,10 @@ Vastiri Outskirts -> The Ardura Caravan
 
 The Ardura Caravan
   Sell, then the Desert Map back to where you were
+  With all 3 parts: take the Horn of the Vastiri from Zarka
+    Reward: Uncut Skill Gem (level 7)
+  Desert Map: the sandstorm, sound the Horn
+  Desert Map: Deshar
   Notes
     Desert Map: travel between the areas of the act
     (op) Ancient Vows: Sun Clan and Kabala Clan Relics into the altar
@@ -195,16 +197,16 @@ The Ardura Caravan
 Mawdun Quarry
   Go to Mawdun Mine
   Notes
-    Damage: Fire, Physical · Ignite
-    Defence: Armour, evasion / block
+    Damage: Fire (-5%), Physical · Ignite
+    Defence: Armour, Lightning res · evasion / block
 
 Mawdun Mine
   Kill Rudja, the Dread Engineer
   Question the Faridun defector (Risu)
   Back to town, talk to Asala
   Notes
-    Damage: Fire, Physical · Ignite
-    Defence: Armour, evasion / block
+    Damage: Fire (-4%), Physical · Ignite
+    Defence: Armour, Lightning res · evasion / block
 
 Mawdun Mine -> The Ardura Caravan
   Talk to Asala, then Risu about the locked Halani Gates
@@ -215,8 +217,8 @@ Traitor's Passage
     Reward: Balbala's Barya (Trial of the Sekhemas, first Ascendancy)
   Go to The Halani Gates
   Notes
-    Damage: Lightning, Physical · Shock
-    Defence: Armour, evasion / block
+    Damage: Lightning (-8%), Physical · Shock
+    Defence: Armour, Fire res · evasion / block
 
 The Halani Gates
   Help Asala open the 3 gate mechanisms
@@ -224,7 +226,7 @@ The Halani Gates
   The sandstorm blocks the way: back to the caravan
   Notes
     Damage: Physical, Cold/Lightning · Bleed
-    Defence: Armour, evasion / block
+    Defence: Armour · evasion / block
 
 The Halani Gates -> The Ardura Caravan
   Talk to Zarka and Asala: the Horn of the Vastiri
@@ -237,13 +239,13 @@ Keth
   Go to The Lost City
   Notes
     Damage: Physical, Fire/Lightning · Bleed
-    Defence: Armour, Chaos res, evasion / block
+    Defence: Armour · evasion / block
 
 The Lost City
   Go to Buried Shrines
   Notes
-    Damage: Cold, Physical · Freeze
-    Defence: Armour, evasion / block
+    Damage: Cold (-6%), Physical · Freeze
+    Defence: Armour · evasion / block
 
 Buried Shrines
   Kill Azarian, the Forsaken Son
@@ -252,8 +254,8 @@ Buried Shrines
     Reward from Zarka: Uncut Support Gem (level 2)
   Back to the caravan
   Notes
-    Damage: Cold, Physical · Freeze
-    Defence: Armour, Lightning res, evasion / block
+    Damage: Cold (-15%), Physical · Freeze
+    Defence: Armour, Lightning res · evasion / block
 
 Buried Shrines -> The Ardura Caravan
   Give the Essence of Water to Zarka
@@ -264,7 +266,7 @@ Mastodon Badlands
   (op) Lightless Passage: the Well of Souls
   Notes
     Damage: Physical, Elemental · Bleed
-    Defence: Armour, evasion / block
+    Defence: Armour · evasion / block
 
 The Bone Pits
   Kill Ekbab, Ancient Steed and Iktab, the Deathlord
@@ -273,7 +275,7 @@ The Bone Pits
   Back to the caravan
   Notes
     Damage: Physical, Fire/Lightning · Bleed
-    Defence: Armour, evasion / block
+    Defence: Armour · evasion / block
 
 The Bone Pits -> The Ardura Caravan
   Give the Mastodon Tusks to Zarka
@@ -284,7 +286,7 @@ Valley of the Titans
   Enter The Titan Grotto
   Notes
     Damage: Physical, Cold · Bleed
-    Defence: Armour, evasion / block
+    Defence: Armour · evasion / block
 
 The Titan Grotto
   Invoke the Rite of Flame at the cerulean altar
@@ -292,18 +294,12 @@ The Titan Grotto
     Reward from Zarka: Uncut Support Gem (level 2)
   Back to the caravan
   Notes
-    Damage: Lightning, Physical · Shock
-    Defence: Armour, Lightning res, evasion / block
+    Damage: Lightning (-5%), Physical · Shock
+    Defence: Armour, Cold res, Lightning res
 
 The Titan Grotto -> The Ardura Caravan
   Give the Flame Ruby to Zarka
   Desert Map: the next part of the Horn (Essence or Tusks)
-
-The Ardura Caravan
-  With all 3 parts: take the Horn of the Vastiri from Zarka
-    Reward: Uncut Skill Gem (level 7)
-  Desert Map: the sandstorm, sound the Horn
-  Desert Map: Deshar
 
 Trial of the Sekhemas
   Place Balbala's Barya in the Relic Altar, complete the trial
@@ -315,13 +311,13 @@ Deshar
   Go to Path of Mourning
   Notes
     Damage: Physical, Elemental · Bleed
-    Defence: Armour, evasion / block
+    Defence: Armour · evasion / block
 
 Path of Mourning
   Go to The Spires of Deshar
   Notes
     Damage: Physical, Elemental · Bleed
-    Defence: Armour, evasion / block
+    Defence: Armour · evasion / block
 
 The Spires of Deshar
   Kill Tor Gul, the Defiler
@@ -329,8 +325,8 @@ The Spires of Deshar
     Reward: +10% lightning resistance
   Back to town, talk to Asala
   Notes
-    Damage: Lightning, Physical · Shock
-    Defence: Armour, evasion / block
+    Damage: Lightning (-5%), Physical · Shock
+    Defence: Armour · evasion / block
 
 The Spires of Deshar -> The Ardura Caravan
   Talk to Asala
@@ -339,16 +335,16 @@ The Spires of Deshar -> The Ardura Caravan
 The Dreadnought's Wake
   Go to Dreadnought
   Notes
-    Damage: Fire, Physical · Ignite
-    Defence: Armour, evasion / block
+    Damage: Fire (-15%), Physical · Ignite
+    Defence: Armour · evasion / block
 
 Dreadnought
   Fight to the cage behind the throne
   Kill Jamanra, the Abomination
   Back to the caravan
   Notes
-    Damage: Fire, Physical · Ignite
-    Defence: Armour, evasion / block
+    Damage: Fire (-8%), Physical · Ignite
+    Defence: Armour, Lightning res · evasion / block
 
 Dreadnought -> The Ardura Caravan
   The Hooded One's shrine (north-west, on foot)
@@ -360,8 +356,8 @@ Sandswept Marsh
   (op) Kill Rootdredge
   Find the treasure hunters' camp on the ziggurat
   Notes
-    Damage: Fire, Physical · Ignite
-    Defence: Armour, evasion / block
+    Damage: Fire (-8%), Physical · Ignite
+    Defence: Armour
 
 Sandswept Marsh -> Ziggurat Encampment
   Talk to the Hooded One
@@ -379,24 +375,26 @@ Jungle Ruins
   (op) Find The Venom Crypts
   Find the stone altar, summon Alva
   Go to Infested Barrens
+  Activate the stone altar with the Large Soul Core
+  Go to The Matlan Waterways
   Notes
-    Damage: Fire · Ignite
-    Defence: Armour, evasion / block
+    Damage: Fire (-12%), Physical · Ignite
+    Defence: Armour · evasion / block
 
 The Venom Crypts
   (op) Search the corpse, pick up the Corpse-snake Venom
     Reward from Servi: Venom Draught of Stone, the Veil or Clarity
     Reward: Artificer's Orb
   Notes
-    Damage: Fire, Physical · Ignite
-    Defence: Armour, evasion / block
+    Damage: Fire (-13%), Physical · Ignite
+    Defence: Armour · evasion / block
 
 Infested Barrens
   Talk to Servi about a Soul Core
   Go to Chimeral Wetlands
   Notes
-    Damage: Fire · Ignite
-    Defence: Armour, evasion / block
+    Damage: Fire (-8%), Physical · Ignite
+    Defence: Armour · evasion / block
 
 Chimeral Wetlands
   Kill Xyclucian, the Chimera (guards the Machinarium)
@@ -405,8 +403,8 @@ Chimeral Wetlands
     Reward: 2 Ascendancy points
   Enter Jiquani's Machinarium
   Notes
-    Damage: Fire, Physical · Ignite
-    Defence: Armour, evasion / block
+    Damage: Fire (-5%), Physical · Ignite
+    Defence: Armour · evasion / block
 
 Jiquani's Machinarium
   Find a small Soul Core, open the stone door
@@ -414,8 +412,8 @@ Jiquani's Machinarium
     Reward: Flame Core (+10% fire resistance)
   Go to Jiquani's Sanctum
   Notes
-    Damage: Lightning, Chaos · Shock
-    Defence: Armour, evasion / block
+    Damage: Lightning (-11%), Physical · Shock
+    Defence: Armour, Fire res, Lightning res · evasion / block
 
 Jiquani's Sanctum
   Summon Alva at the symbol on the floor
@@ -424,19 +422,15 @@ Jiquani's Sanctum
   Pick up the Large Soul Core
   Notes
     Damage: Physical, Fire/Lightning · Bleed
-    Defence: Armour, evasion / block
-
-Jungle Ruins
-  Activate the stone altar with the Large Soul Core
-  Go to The Matlan Waterways
+    Defence: Armour, Fire res · evasion / block
 
 The Matlan Waterways
   Drain the area with the control mechanisms
   (op) Find The Azak Bog
   Back to town
   Notes
-    Damage: Lightning, Physical · Shock
-    Defence: Armour, Fire res, evasion / block
+    Damage: Lightning (-4%), Physical · Shock
+    Defence: Armour · evasion / block
 
 The Matlan Waterways -> Ziggurat Encampment
   Take the south-west stairs down to The Drowned City
@@ -447,21 +441,21 @@ The Azak Bog
     Reward from Servi: Thawing, Staunching, Antidote, Dousing or Grounding Charm
   Notes
     Damage: Physical, Elemental · Bleed
-    Defence: Armour, Fire res, evasion / block
+    Defence: Armour · evasion / block
 
 The Drowned City
   (op) Find The Molten Vault
   Find Apex of Filth
   Notes
-    Damage: Lightning, Physical · Shock
-    Defence: Armour, evasion / block
+    Damage: Lightning (-4%), Physical · Shock
+    Defence: Armour · evasion / block
 
 The Molten Vault
   (op) Kill Mektul, the Forgemaster, pick up the Hammer of Kamasa
     Reward from Oswald: Uncut Skill Gem (level 10), Artificer's Orb, Reforging Bench
   Notes
-    Damage: Cold/Lightning, Chaos · Freeze
-    Defence: Armour, evasion / block
+    Damage: Physical, Cold/Lightning · Bleed
+    Defence: Armour · evasion / block
 
 Apex of Filth
   Kill The Queen of Filth
@@ -469,7 +463,7 @@ Apex of Filth
   Back to town
   Notes
     Damage: Physical, Fire/Lightning · Bleed
-    Defence: Armour, evasion / block
+    Defence: Armour · evasion / block
 
 Apex of Filth -> Ziggurat Encampment
   Show the Idol to Alva, open the Temple of Kopec
@@ -480,14 +474,14 @@ Temple of Kopec
   Enter the Time Portal
   Notes
     Damage: Physical, Cold/Lightning · Bleed
-    Defence: Armour, Fire res, Cold res, resists / ES
+    Defence: Armour, Fire res · resists / ES
 
 Utzaal
   Kill Viper Napuatzi
   Go to Aggorat
   Notes
     Damage: Physical, Fire · Bleed
-    Defence: Armour, evasion / block
+    Defence: Armour, Fire res · evasion / block
 
 Aggorat
   (op) Kill the Vaal Goliath, take the Sacrificial Heart to the altar
@@ -495,15 +489,15 @@ Aggorat
   Find The Black Chambers
   Notes
     Damage: Physical, Cold/Lightning · Bleed
-    Defence: Armour, evasion / block
+    Defence: Armour · evasion / block
 
 The Black Chambers
   Kill Doryani's Triumph
   Capture Doryani, Royal Thaumaturge
   Back to town
   Notes
-    Damage: Fire/Cold, Chaos · Ignite
-    Defence: Armour, Lightning res, evasion / block
+    Damage: Physical, Fire/Cold · Bleed
+    Defence: Armour, Lightning res, Fire res · resists / ES
 
 The Black Chambers -> Ziggurat Encampment
   Talk to Doryani
@@ -522,7 +516,7 @@ Kingsmarch
   Sell, then sail with Makoru to the next island
   (op) Clear the Shoreline, talk to Ange in the Shoreline Hideout
     Reward: the Shoreline Hideout
-  (op) With Verisium from Dannig
+  (op) Bring Verisium to Dannig
     Reward: Greater Body, Desert, Glacial, Iron, Mind or Storm Rune
   Notes
     Makoru sails to any island, do them in any order
@@ -532,121 +526,101 @@ Kingsmarch
       "ovement sp|of all spell|maximum li"
 
 Kedge Bay
-  (op) Abandoned Ship
-    Loot
-  (op) Tidal Kay
-    Rare + ambush
-  (op) Dead Man's Chest
-    1st Torn Map Piece
+  (op) Abandoned Ship: loot
+  (op) Tidal Kay: rare + ambush
+  (op) Dead Man's Chest: 1st Torn Map Piece
   Go to Journey's End
   Notes
     Damage: Physical, Fire/Lightning · Bleed
-    Defence: Armour, Cold res, evasion / block
+    Defence: Armour · evasion / block
 
 Journey's End
-  (op) Exploding Ship
-  The Captain's Chair
+  (op) Search the Exploding Ship
+  Kill Captain Hartlin (The Captain's Chair)
     Reward: Verisium Ingots - take them to Dannig in Kingsmarch
   Back to Kingsmarch
   Back here: free Freya Hartlin with the Verisium Spikes from Dannig
     Reward from Tujen: Mist-shrouded Tome + Uncut Skill Gem (level 13)
   Notes
     Damage: Physical, Fire · Bleed
-    Defence: Armour, Cold res, Lightning res, evasion / block
+    Defence: Armour, Lightning res · evasion / block
 
 Journey's End -> Kingsmarch
   Give the Verisium Ingots to Dannig, take the Verisium Spikes
   Sail back to free Freya, or on to Whakapanu Island
 
 Whakapanu Island
-  (op) Abandoned Homes
-    Lore
-  (op) Shark Pit
+  (op) Abandoned Homes: lore
+  (op) Rescue Kaimana at the Shark Pit
     Reward from Kaimana: Kaom's Lesson or Rakiata's Lesson
-  (op) Petrified Pirate
-    2nd Torn Map Piece
+  (op) Petrified Pirate: 2nd Torn Map Piece
   Go to Singing Caverns
   Notes
-    Damage: Fire/Lightning, Chaos · Ignite
-    Defence: Armour, Chaos res, evasion / block
+    Damage: Physical, Fire/Lightning · Bleed
+    Defence: Armour, Chaos res · evasion / block
 
 Singing Caverns
-  (op) Crabshell Cavern
-    Rare (level 4 support gem?)
-  (op) Beckoning Clam
-    Humming Pearl
+  (op) Crabshell Cavern: a rare
+  (op) Take the Humming Pearl from the Beckoning Clam
     Reward: Pearlescent Amulet
-  (op) Broodchamber
-    Loot eggs
-  (op) Chamber of Echoes
+  (op) Broodchamber: loot eggs
+  (op) Kill Diamora, the Song of Death (Chamber of Echoes)
     Reward: Weapon Piece + Uncut Skill Gem (level 12)
   Talk to Matiki (freed by the Siren's death)
   Notes
     Damage: Physical, Fire · Bleed
-    Defence: Armour, Lightning res, evasion / block
+    Defence: Armour, Lightning res · evasion / block
 
 Shrike Island
-  (op) Impaled Karui
-    Club?
-  (op) Cave
-    Experience shrine
-  (op) Corpse Nest
-    3rd Torn Map Piece
-  Corrupted Nests
+  (op) Search the Impaled Karui
+  (op) Cave: experience shrine
+  (op) Corpse Nest: 3rd Torn Map Piece
+  Kill the Scourge of the Skies (Corrupted Nests)
     Reward: Weapon Piece + Uncut Skill Gem (level 12)
     Reward: Ruby, Sapphire, Topaz or Amethyst Ring
   Notes
-    Damage: Lightning, Physical · Shock
-    Defence: Armour, evasion / block
+    Damage: Lightning (-2%), Physical · Shock
+    Defence: Armour · evasion / block
 
 Abandoned Prison
-  (op) Riot Armaments
-    Weapons
-  The Chapel: Goddess of Justice
+  (op) Riot Armaments: weapons
+  Pray at the Chapel's Goddess of Justice
     Reward: +30% life or mana flask recovery
-  (op) Forgotten Cells
-    Gemcutter's Prism maybe?
+  (op) Search the Forgotten Cells
   Go to Solitary Confinement
   Notes
     Damage: Physical, Fire · Bleed
-    Defence: Armour, evasion / block
+    Defence: Armour · evasion / block
 
 Solitary Confinement
-  (op) Warden's Chamber
-    Chests
+  (op) Warden's Chamber: chests
   (op) Open the Fortified Door, kill The Prisoner (use a Ballista)
     Reward: Weapon Piece + Uncut Skill Gem (level 12)
     Reward: Amber, Jade or Lapis Amulet
   Notes
     Damage: Physical, Fire/Lightning · Bleed
-    Defence: Armour, evasion / block
+    Defence: Armour, Cold res · evasion / block
 
 Isle of Kin
-  (op) Voltaxic Spire
-    Buff
-  (op) Wrecked Boat
-    4th Torn Map Piece
-  (op) Abandoned Delving Site
-    Lesser Jeweller's Orb
-  (op) Beast Pen
-    Rare
-  (op) Primal Arena
+  (op) Voltaxic Spire: buff
+  (op) Wrecked Boat: 4th Torn Map Piece
+  (op) Abandoned Delving Site: lesser Jeweller's Orb
+  (op) Beast Pen: rare
+  (op) Kill The Blind Beast (Primal Arena)
     Reward: 2 skill points, Sulphite Potion + Uncut Skill Gem (level 12)
     Reward: drink the Sulphite Potion (+10% lightning resistance)
   Go to Volcanic Warrens
   Notes
-    Damage: Fire/Lightning, Chaos · Ignite
-    Defence: Armour, evasion / block
+    Damage: Physical, Fire/Lightning, Chaos · Bleed
+    Defence: Armour, Fire res · evasion / block
 
 Volcanic Warrens
-  (op) Cave
-    Winter Orb shrine
-  (op) Volcanic Nest
-    2 big rares
-  The Tyrant's Throne
+  (op) Cave: Winter Orb shrine
+  (op) Volcanic Nest: 2 big rares
+  Kill Krutog, Lord of Kin (The Tyrant's Throne)
   Notes
-    Damage: Lightning, Chaos · Shock
-    Defence: Armour, Fire res, evasion / block
+    Damage: Physical, Lightning · Bleed
+    Defence: Armour, Fire res · evasion / block
 
 Eye of Hinekora
   Talk to Matiki, peer into the Well of Passing
@@ -654,49 +628,46 @@ Eye of Hinekora
     Reward: Navali's Rest (+5% maximum mana)
   Find the Halls of the Dead
   Notes
-    Damage: Fire/Lightning, Chaos · Ignite
-    Defence: Armour, Fire res, evasion / block
+    Damage: Physical, Fire/Lightning · Bleed
+    Defence: Armour, Cold res · evasion / block
 
 Halls of the Dead
-  (op) Tawhoa's Test - turn in the Blank Tattoo to Navali
+  (op) Pass Tawhoa's Test, give the Blank Tattoo to Navali
     Reward: Dexterity or Lightning Tattoo of Tawhoa
-  (op) Tasalio's Test - turn in the Blank Tattoo to Navali
+  (op) Pass Tasalio's Test, give the Blank Tattoo to Navali
     Reward: Intelligence or Cold Tattoo of Tasalio
-  (op) Ngamahu's Test - turn in the Blank Tattoo to Navali
+  (op) Pass Ngamahu's Test, give the Blank Tattoo to Navali
     Reward: Strength or Fire Tattoo of Ngamahu
-  Yama's Test
+  Kill Yama The White (Yama's Test)
     Reward: Book of Specialisation (2 weapon set passive points)
   Enter the portal to meet the Mother
   Notes
-    Damage: Elemental, Chaos
-    Defence: Armour, evasion / block
+    Damage: Physical, Elemental · Bleed
+    Defence: Armour · evasion / block
 
 Trial of the Ancestors
-  Mother of Death
+  Kill the Mother of Death
     Reward: 2 skill points
   (op) Talk to Navali
     Reward: Tattoo of Hinekora
 
 Arastas
-  (op) Evening Bell
-    3 Exalted Orbs
-  (op) Morning Bell
-    3 Regal Orbs
+  (op) Evening Bell: 3 Exalted Orbs
+  (op) Morning Bell: 3 Regal Orbs
   Follow the Preacher, survive the ambush, destroy the forcefield
-  Excavated Pit
+  Go through the Excavated Pit
   Go to The Excavation
   Notes
-    Damage: Fire, Physical · Ignite
-    Defence: Armour, Chaos res, evasion / block
+    Damage: Fire (-6%), Physical · Ignite
+    Defence: Armour, Fire res · evasion / block
 
 The Excavation
-  (op) Excavated Cache
-    Loot
-  The Precursor Forge
+  (op) Excavated Cache: loot
+  Kill Benedictus, First Herald of Utopia (The Precursor Forge)
   Back to Kingsmarch
   Notes
     Damage: Physical, Elemental · Bleed
-    Defence: Lightning res, Armour, evasion / block
+    Defence: Armour, Lightning res, Fire res · evasion / block
 
 The Excavation -> Kingsmarch
   The Hooded One reforges the Weapon
@@ -705,15 +676,15 @@ The Excavation -> Kingsmarch
 Ngakanu
   Talk to Rhodri, find the Heart of the Tribe
   Notes
-    Damage: Cold/Lightning · Freeze
-    Defence: Armour, evasion / block
+    Damage: Physical, Cold/Lightning · Bleed
+    Defence: Armour, Fire res · evasion / block
 
 Heart of the Tribe
-  Find Tavakai
+  Kill Tavakai, the Chieftain
   Back to Kingsmarch
   Notes
-    Damage: Cold/Lightning · Freeze
-    Defence: Armour, evasion / block
+    Damage: Physical, Cold/Lightning · Bleed
+    Defence: Armour · evasion / block
 
 Heart of the Tribe -> Kingsmarch
   Talk to the Hooded One and Makoru, sail to Oriath (Act 5)
@@ -730,7 +701,7 @@ Oriath Harbour
   Go to The Hideaway (follow Cedrus)
   Notes
     Damage: Physical, Fire/Lightning · Bleed
-    Defence: Armour, evasion / block
+    Defence: Armour · evasion / block
 
 The Hideaway
   Talk to Cedrus and the Hooded One
@@ -741,7 +712,7 @@ Slums of Theopolis
   Go to The Cisterns
   Notes
     Damage: Physical, Fire/Lightning · Bleed
-    Defence: Armour, evasion / block
+    Defence: Armour, Cold res · evasion / block
 
 The Cisterns
   Kill The Vermin Lord
@@ -749,30 +720,30 @@ The Cisterns
     Reward from Elwynian: Mysterious Vial
   Go to Plaza of Patrons
   Notes
-    Damage: Fire, Lightning, Physical · Ignite
-    Defence: Armour, Chaos res, Cold res, evasion / block
+    Damage: Fire (-13%), Lightning (-6%), Physical · Ignite
+    Defence: Armour, Chaos res, Cold res · evasion / block
 
 Plaza of Patrons
   (op) Kill The Profane Colossus
   (op) Go to The Grand Arena
   Go to Eternal Pantheon
   Notes
-    Damage: Fire · Ignite
-    Defence: Armour, evasion / block
+    Damage: Fire (-6%), Physical · Ignite
+    Defence: Armour · evasion / block
 
 The Grand Arena
   (op) Kill Thrax, Cyclops of Trarthus
     Reward: Book of Specialisation
   Notes
-    Damage: Lightning · Shock
-    Defence: Armour, Fire res, evasion / block
+    Damage: Physical, Lightning · Bleed
+    Defence: Armour, Fire res · evasion / block
 
 Eternal Pantheon
   Talk to Innocence in the Temple of Innocence
   Go to The Hallowed Tombs
   Notes
     Damage: Physical, Fire/Cold · Bleed
-    Defence: Armour, Fire res, evasion / block
+    Defence: Armour, Fire res · evasion / block
 
 The Hallowed Tombs
   (op) Kill Caelus, Blighted Knight
@@ -780,7 +751,7 @@ The Hallowed Tombs
   Go to Gardens of Cecilia
   Notes
     Damage: Physical, Fire/Cold · Bleed
-    Defence: Armour, Lightning res, evasion / block
+    Defence: Armour, Lightning res
 
 Blighted Crypt
   (op) Destroy the Heart of the Blight
@@ -788,13 +759,13 @@ Blighted Crypt
     Reward from Elwynian: Uncut Skill Gem
   Notes
     Damage: Physical, Elemental · Bleed
-    Defence: Armour, Lightning res, Chaos res, evasion / block
+    Defence: Armour, Lightning res · evasion / block
 
 Gardens of Cecilia
   Go to Fallen Estates
   Notes
-    Damage: Fire, Physical · Ignite
-    Defence: Armour, Lightning res, evasion / block
+    Damage: Fire (-25%), Physical · Ignite
+    Defence: Armour, Lightning res · resists / ES
 
 Fallen Estates
   Rescue Tibbs and Tullina
@@ -803,14 +774,14 @@ Fallen Estates
   Go to Estate of the High Templar
   Notes
     Damage: Physical, Fire/Lightning · Bleed
-    Defence: Armour, Cold res, evasion / block
+    Defence: Armour, Cold res · evasion / block
 
 Den of Pleasure
   (op) Kill Armando, the Showman
     Reward: Book of Specialisation, 5 Rogue's Markers
   Notes
     Damage: Physical, Cold/Lightning · Bleed
-    Defence: Armour, evasion / block
+    Defence: Armour, Fire res · evasion / block
 
 Estate of the High Templar
   Place the 4 Busts on the Plinths
@@ -818,14 +789,14 @@ Estate of the High Templar
   Go to The Undercroft
   Notes
     Damage: Physical, Fire · Bleed
-    Defence: Armour, Cold res, Lightning res, evasion / block
+    Defence: Armour, Cold res, Lightning res · evasion / block
 
 The Undercroft
   (op) Talk to Rafe
   Go to Cradle of the Nine
   Notes
-    Damage: Fire, Lightning, Physical · Ignite
-    Defence: Armour, Cold res, evasion / block
+    Damage: Fire (-13%), Lightning (-9%), Physical · Ignite
+    Defence: Armour, Cold res · evasion / block
 
 Cradle of the Nine
   Kill Paulius, Protector of the Nine
@@ -834,27 +805,27 @@ Cradle of the Nine
   Go to The Procession Hall
   Notes
     Damage: Physical, Fire/Cold · Bleed
-    Defence: Armour, Fire res, Lightning res, resists / ES
+    Defence: Armour, Fire res, Lightning res · resists / ES
 
 The Procession Hall
   Kill Nero, Pontifex of Utopia
   Go to Noble Terraces
   Notes
     Damage: Physical, Elemental · Bleed
-    Defence: Armour, Chaos res, Fire res, evasion / block
+    Defence: Armour, Fire res
 
 Noble Terraces
   Kill Magnus, Gavel of the Saviour
   Open the Sea Gate, go to Square of the Saviour
   Notes
     Damage: Physical, Fire/Cold · Bleed
-    Defence: Armour, Lightning res, evasion / block
+    Defence: Armour, Fire res · evasion / block
 
 Square of the Saviour
   Kill Lumerius, the Saviour
   Notes
     Damage: Physical, Elemental · Bleed
-    Defence: Armour, Fire res, evasion / block
+    Defence: Armour, Fire res · evasion / block
 +
 
 + Act 6
@@ -866,43 +837,43 @@ Corrupted Expanse
   Then go to Oriana's Dream
   Notes
     Damage: Physical, Elemental · Bleed
-    Defence: Armour, evasion / block
+    Defence: Armour
 
 Asala's Dream
   Kill Asala, the Divine Sekhema, open the Cocoon
   Notes
     Damage: Physical, Elemental · Bleed
-    Defence: Armour, evasion / block
+    Defence: Armour, Cold res · evasion / block
 
 Doryani's Dream
   Kill Doryani, the Prodigium, open the Cocoon
   Notes
     Damage: Physical, Elemental · Bleed
-    Defence: Armour, Lightning res, resists / ES
+    Defence: Armour, Lightning res · resists / ES
 
 Tavakai's Dream
   Kill Tavakai, the Ngakuramakoi, open the Cocoon
   Notes
-    Damage: Fire, Physical · Ignite
-    Defence: Armour, evasion / block
+    Damage: Fire (-6%), Physical · Ignite
+    Defence: Armour · evasion / block
 
 Oriana's Dream
   Kill Oriana, the Fractured
   Go to Domain of the Beast
   Notes
     Damage: Physical, Elemental · Bleed
-    Defence: Armour, evasion / block
+    Defence: Armour · evasion / block
 
 Domain of the Beast
   Go to Nexus of Nightmare
   Notes
     Damage: Physical, Elemental · Bleed
-    Defence: Armour, evasion / block
+    Defence: Armour · resists / ES
 
 Nexus of Nightmare
   Kill The Beast
   World Map: go to the Ziggurat Refuge (endgame)
   Notes
     Damage: Physical, Elemental · Bleed
-    Defence: Armour, evasion / block
+    Defence: Armour, Fire res · evasion / block
 +

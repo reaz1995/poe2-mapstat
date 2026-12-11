@@ -35,7 +35,10 @@ void Tracker::expireZones(uint32_t now) {
     for (size_t i = 0; i < zones.size(); ++i) {
         Zone& z = zones[i];
         if (z.closed || z.inSegment || (int)i == curZone || z.entries == 0) continue;
-        if ((uint32_t)(now - z.leftTick) > kResumeWindowMs) z.closed = true;
+        // a tick before the zone was left only during the start-up replay (it reads older lines): keep the zone;
+        // otherwise (a PC restart resets the ticks) it expires as before
+        uint32_t since = now - z.leftTick;
+        if (since > kResumeWindowMs && !(replaying && since >= 0x80000000u)) z.closed = true;
     }
 }
 
