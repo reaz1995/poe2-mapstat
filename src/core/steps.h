@@ -13,6 +13,9 @@
 //   Notes                               <- notes shown in every zone
 //     Check vendors for movement speed boots
 //       every town                      <- deeper: smaller, further in
+//   Kingsmarch
+//     [Art/2DItems/Gems/x.dds] Buy a gem  <- "[path]" first: a picture shown before the line (.dds, .png, .jpg),
+//                                           relative to the icons folder or a full path
 //
 // "+ Header" ... "+" at the start of a line: a section the editor can fold, ignored here.
 // Indents: a tab counts as 2 spaces. Every line at the start is a zone (an optional ':' at the end), except
@@ -31,16 +34,23 @@ namespace steps {
 struct Step {
     std::string zone;  // as written
     std::string from;  // "From -> Zone": only when the zone before was this one ("" = any)
-    std::string text;  // without "(op)"
+    std::string text;  // without "(op)" and the icon
+    std::string icon;  // "[path]" before the text: a picture shown with it ("" = none)
+    int line = -1;  // where it is written in the text (from 0)
     std::string key;  // zone \x1f text \x1f n
     bool optional = false;  // written with the "(op)" prefix
     std::vector<std::string> sub;  // details: lines indented 4+ under it
+    std::vector<std::string> subIcon;  // their icons, same order ("" = none)
 };
 
 struct Note {
     std::string text;
     bool sub = false;  // indented deeper than the first note
+    std::string icon;  // "[path]" before the text
 };
+
+// "[path] text": the path of a picture written before a line (removed from t), "" when there is none
+std::string takeIcon(std::string& t);
 
 struct Doc {
     std::vector<Step> steps;

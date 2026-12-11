@@ -605,6 +605,47 @@ void setStepsNotes(bool on) {
     stepsOverlayRefresh();
 }
 
+// The StepsOverlay was double-clicked: the app shown on the Steps tab, the editor on that step's line (selected,
+// a few lines from the top; the folded section it is in opened).
+void stepsShowStep(int idx) {
+    if (idx < 0 || idx >= (int)gSteps.size() || gSteps[idx].line < 0) return;
+    const int line = gSteps[idx].line;
+    std::vector<std::wstring> full = splitLines(fullText());
+    if (line >= (int)full.size()) return;
+    int plus = 0;  // "+" lines above it: an odd count means it is inside the section of the last opener
+    std::wstring header;
+    for (int i = 0; i < line; ++i)
+        if (isPlus(full[i]) && ++plus % 2) header = plusHeader(full[i]);
+    if (plus % 2 && gFolded.erase(header)) {
+        saveFolds();
+        showFolded(joinLines(full, L"\n"));
+    }
+    // its line in the editor: each folded section above it is one line there
+    int view = 0;
+    bool open = false;
+    for (int i = 0; i < line; ++i, ++view) {
+        if (!isPlus(full[i])) continue;
+        if (!open && gFolded.count(plusHeader(full[i]))) {
+            int c = i + 1;
+            while (c < (int)full.size() && !isPlus(full[c])) ++c;
+            if (c < (int)full.size()) {
+                i = c;
+                continue;
+            }
+        }
+        open = !open;
+    }
+    showMain();
+    showPage(PG_STEPS);
+    int a = (int)SendMessageW(hEdit, EM_LINEINDEX, view, 0);
+    if (a < 0) return;
+    int len = (int)SendMessageW(hEdit, EM_LINELENGTH, a, 0);
+    int first = (int)SendMessageW(hEdit, EM_GETFIRSTVISIBLELINE, 0, 0);
+    SendMessageW(hEdit, EM_LINESCROLL, 0, view - first - 3);
+    SendMessageW(hEdit, EM_SETSEL, a, a + len);
+    SetFocus(hEdit);
+}
+
 void stepsAction(int hk) {
     auto list = stepsCurrent(nullptr);
     bool changed = hk == HK_STEP_DONE ? gProg.completeNext(gSteps, list) : gProg.undoLast(gSteps, list);

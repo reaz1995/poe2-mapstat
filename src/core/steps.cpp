@@ -1,5 +1,7 @@
 #include "steps.h"
 
+#include <cstring>
+
 #include <algorithm>
 #include <map>
 #include <sstream>
@@ -18,6 +20,21 @@ static std::string trim(const std::string& s) {
 }
 
 // "(op) text" -> optional, "text"
+// "[path] text": a picture shown before the line (a game icon, .dds, or a .png / .jpg). Only taken when the
+// brackets hold something like a file path, so "[1/3]" or "[boss]" stay part of the text.
+std::string takeIcon(std::string& t) {
+    if (t.size() < 3 || t[0] != '[') return "";
+    size_t end = t.find(']');
+    if (end == std::string::npos) return "";
+    std::string p = trim(t.substr(1, end - 1)), l = lower(p);
+    bool file = false;
+    for (const char* e : {".dds", ".png", ".jpg", ".jpeg", ".bmp", ".gif"})
+        if (l.size() > strlen(e) && l.compare(l.size() - strlen(e), strlen(e), e) == 0) file = true;
+    if (!file) return "";
+    t = trim(t.substr(end + 1));
+    return p;
+}
+
 static bool takeOptional(std::string& t) {
     if (t.size() >= 4 && lower(t.substr(0, 4)) == "(op)") {
         t = trim(t.substr(4));
@@ -41,10 +58,13 @@ Doc parseDoc(const std::string& text) {
     struct Line {
         int indent;  // spaces, a tab = 2
         std::string s;
+        int at;  // its line in the text, from 0
     };
     std::vector<Line> lines;
     std::istringstream in(text);
+    int at = -1;
     for (std::string l; std::getline(in, l);) {
+        ++at;
         std::string t = trim(l);
         if (t.empty() || t[0] == '#') continue;  // blank lines and comments
         if (l[0] == '+') continue;               // "+ Header" / "+": a section of the editor (folding)
@@ -54,7 +74,7 @@ Doc parseDoc(const std::string& text) {
             else if (c == '\t') indent += 2;
             else break;
         }
-        lines.push_back({indent, t});
+        lines.push_back({indent, t, at});
     }
 
     Doc doc;
@@ -80,9 +100,10 @@ Doc parseDoc(const std::string& text) {
         }
         if (global || (notesAt >= 0 && ln.indent > notesAt)) {  // a note
             std::string n = unbullet(t);
-            if (n.empty()) continue;
+            std::string icon = takeIcon(n);
+            if (n.empty() && icon.empty()) continue;
             if (noteBase < 0) noteBase = ln.indent;
-            Note note{n, ln.indent >= noteBase + 2};
+            Note note{n, ln.indent >= noteBase + 2, icon};
             if (global) doc.notes.push_back(note);
             else doc.zoneNotes.push_back({zone, note});
             continue;
@@ -96,12 +117,19 @@ Doc parseDoc(const std::string& text) {
         }
         if (ln.indent >= 4 && last >= 0) {  // a detail of the step above
             std::string n = unbullet(t);
-            if (!n.empty()) doc.steps[last].sub.push_back(n);
+            std::string icon = takeIcon(n);
+            if (!n.empty() || !icon.empty()) {
+                doc.steps[last].sub.push_back(n);
+                doc.steps[last].subIcon.push_back(icon);
+            }
             continue;
         }
         t = unbullet(t);
         Step s;
+        s.line = ln.at;
+        s.icon = takeIcon(t);  // "[icon] (op) text" or "(op) [icon] text"
         s.optional = takeOptional(t);
+        if (s.icon.empty()) s.icon = takeIcon(t);
         if (t.empty()) continue;
         s.zone = zone;
         s.from = from;

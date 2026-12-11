@@ -312,3 +312,9 @@ void showGraphOverlay(bool on) {
     updateOverlayVisibility();
     if (hGraphChk) InvalidateRect(hGraphChk, nullptr, FALSE);
 }
+
+void graphOverlayPage(int step) {
+    if (!hGraphOv || !arrows()) return;
+    page(step);
+    InvalidateRect(hGraphOv, nullptr, FALSE);
+}

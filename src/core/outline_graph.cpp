@@ -556,8 +556,8 @@ Graph pointsGraph(const std::vector<Outline>& outlines, double minFit) {
     // 4. the points. Checkpoints (repeated labels): small dots. Entrances: a dot and label where each run had it, a
     // ring when always in the same place. Places inside: grouped into the spots they swap between (numbered rings);
     // a dot in the place's colour where each run had it, the names in the legend.
-    static const uint8_t cols[][3] = {{255, 205, 40}, {80, 200, 255}, {255, 110, 190}, {120, 230, 110},
-                                      {255, 140, 60}, {200, 150, 255}, {90, 255, 220}, {255, 255, 140}};
+    static const uint8_t cols[][3] = {{255, 205, 40}, {80, 200, 255},  {255, 110, 190}, {120, 230, 110},
+                                      {255, 140, 60}, {200, 150, 255}, {90, 255, 220},  {255, 255, 140}};
     static const uint8_t check[3] = {40, 140, 190};
     static const uint8_t slotCol[3] = {170, 170, 185};
     struct Legend {
@@ -627,13 +627,15 @@ Graph pointsGraph(const std::vector<Outline>& outlines, double minFit) {
         std::vector<std::pair<double, double>> pts;
         for (size_t i = 0; i < named.size(); ++i)
             if (!entrance[named[i].cls])
-                for (size_t j = 0; j < named[i].at.size(); ++j) who.push_back({(int)i, (int)j}), pts.push_back(named[i].at[j]);
+                for (size_t j = 0; j < named[i].at.size(); ++j)
+                    who.push_back({(int)i, (int)j}), pts.push_back(named[i].at[j]);
         std::vector<int> par(pts.size());
         for (size_t i = 0; i < pts.size(); ++i) par[i] = (int)i;
         std::function<int(int)> rt = [&](int i) { return par[i] == i ? i : par[i] = rt(par[i]); };
         for (size_t i = 0; i < pts.size(); ++i)
             for (size_t j = i + 1; j < pts.size(); ++j)
-                if (std::hypot(pts[i].first - pts[j].first, pts[i].second - pts[j].second) < 130) par[rt((int)i)] = rt((int)j);
+                if (std::hypot(pts[i].first - pts[j].first, pts[i].second - pts[j].second) < 130)
+                    par[rt((int)i)] = rt((int)j);
         std::map<int, int> idx;
         std::vector<int> spotOfPt(pts.size());
         for (size_t i = 0; i < pts.size(); ++i) {
@@ -681,13 +683,15 @@ Graph pointsGraph(const std::vector<Outline>& outlines, double minFit) {
             for (auto& q : p.at) spread = std::max(spread, std::hypot(q.first - mx, q.second - my));
             bool same = spread <= 120;
             for (auto& q : p.at) disc(q.first, q.second, 0, 8, col);
-            if (!same) label(*p.rep, (int)p.at[0].first, (int)p.at[0].second - 14, col);  // once: the legend says the rest
+            if (!same)
+                label(*p.rep, (int)p.at[0].first, (int)p.at[0].second - 14, col);  // once: the legend says the rest
             if (same) {
                 disc(mx, my, 20, 23, col);
                 label(*p.rep, (int)mx, (int)my - 28, col);
             }
-            legend.push_back({p.rep, col, "entrance  \u00b7  " + runs + "  \u00b7  " +
-                                              (same ? std::string("same place") : std::string("moves"))});
+            legend.push_back({p.rep, col,
+                              "entrance  \u00b7  " + runs + "  \u00b7  " +
+                                  (same ? std::string("same place") : std::string("moves"))});
             continue;
         }
         for (auto& q : p.at) disc(q.first, q.second, 0, 8, col);
@@ -707,7 +711,8 @@ Graph pointsGraph(const std::vector<Outline>& outlines, double minFit) {
     for (int y = 0; y < H; ++y)
         for (int x = 0; x < W; ++x) {
             const uint8_t* q = &g.img.px[((size_t)y * W + x) * 3];
-            if (q[0] || q[1] || q[2]) x0 = std::min(x0, x), y0 = std::min(y0, y), x1 = std::max(x1, x), y1 = std::max(y1, y);
+            if (q[0] || q[1] || q[2])
+                x0 = std::min(x0, x), y0 = std::min(y0, y), x1 = std::max(x1, x), y1 = std::max(y1, y);
         }
     if (x1 < 0) return g;
     const int top = 44 + (int)legend.size() * 28 + 16;  // room for caption and legend
@@ -722,8 +727,8 @@ Graph pointsGraph(const std::vector<Outline>& outlines, double minFit) {
     g.img = std::move(c);
     W = g.img.w, H = g.img.h;
     for (size_t i = 0; i < spots.size(); ++i)  // spot numbers, at the top right of their rings
-        g.texts.push_back({(int)(spots[i].x + spots[i].r * 0.7) - x0 + 2, (int)(spots[i].y - spots[i].r * 0.7) - sy0 + top - 22,
-                           std::to_string(i + 1)});
+        g.texts.push_back({(int)(spots[i].x + spots[i].r * 0.7) - x0 + 2,
+                           (int)(spots[i].y - spots[i].r * 0.7) - sy0 + top - 22, std::to_string(i + 1)});
     for (size_t i = 0; i < legend.size(); ++i) {
         int ly = 70 + (int)i * 28;  // label bottom
         int lw = label(*legend[i].rep, 16 + (int)(legend[i].rep->lab->w * S) / 2, ly, legend[i].col, false);

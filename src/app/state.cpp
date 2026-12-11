@@ -49,18 +49,20 @@ bool gStartInTray = true, gExiting = false;
 
 UINT gTaskbarCreated = 0;  // explorer restarted -> add the tray icon again
 
-HWND hLblOverlay, hRecLbl, hRecMinus, hRecVal, hRecPlus, hCloseChk, hExitBtn;
+HWND hLblOverlay, hRecLbl, hRecMinus, hRecVal, hRecPlus, hCloseChk, hExitBtn, hOpenData;
 HWND hAlphaLbl, hAlphaSlider, hAlphaVal, hOvGeneralLbl, hOvEachLbl;
 
 HWND hCmdChk, hCmdBar = nullptr;
 
 HWND hLblTheme, hThemeSel;
+HWND hLblImports, hImportIcons;
 
 HWND hLblUpd = nullptr, hUpdChk = nullptr, hUpdInfo = nullptr, hUpdTab = nullptr;
 
 bool gAutoUpdate = true;
 HWND hCmpTimerLoad = nullptr;
 HWND hLblKeys = nullptr, hKeyLbl[HK_COUNT] = {}, hKeyBtn[HK_COUNT] = {};
+HWND hKeyGroupLbl[3] = {};
 HWND hTabExp, hExpName, hExpLevel, hExpArea, hExpTabEff, hExpMapEff, hExpGain, hExpInfo, hExpRowLbl, hExpOvChk,
     hExpHint, hExpList, hLvlCmp, hLvlMaps, hLvlExport;
 

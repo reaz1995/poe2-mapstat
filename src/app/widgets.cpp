@@ -89,7 +89,7 @@ void drawButton(const DRAWITEMSTRUCT* d) {
     }
 
     FillRect(dc, &r, brBg);
-    if (kind == Btn::Pill && (d->hwndItem == hOptPill[0] || d->hwndItem == hOptPill[1] || d->hwndItem == hOptPill[2])) {
+    if (kind == Btn::Pill && std::find(std::begin(hOptPill), std::end(hOptPill), d->hwndItem) != std::end(hOptPill)) {
         bool sel = d->hwndItem == hOptPill[gOptPill];
         fillRound(dc, r, 16, sel ? C::Purple : C::Card, sel ? C::Purple : hover ? C::Purple : C::Line);
         SelectObject(dc, fBold);

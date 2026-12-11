@@ -42,7 +42,7 @@ void showCampaignPage() { showPage(gCmpPage); }
 void showMapsPage() { showPage(gMapsPage); }
 
 // ---- Options pills: each control of the Options page belongs to one pill (or to all when not listed)
-HWND hOptPill[3] = {};
+HWND hOptPill[4] = {};
 int gOptPill = 0;
 static std::map<HWND, int> gOptGroup;
 
@@ -234,13 +234,14 @@ void layout(int w, int h) {
     y += rh + 18;
     place(hOnTop, L, y, 200, 26);
     place(hCloseChk, L + 220, y, 240, 26);
-    if (hUpdChk) place(hUpdChk, L + 480, y, 260, 26);
+    if (hUpdChk) place(hUpdChk, L + 480, y, 240, 26);
+    place(hOpenData, R - 290, y - 3, 140, rh);
     place(hExitBtn, R - 140, y - 3, 140, rh);
     y += 44;
     {  // the pills, then the chosen one's options (all pills start at the same y)
         int x = L;
-        for (int i = 0; i < 3; ++i) {
-            int w = i == 0 ? 110 : i == 1 ? 104 : 90;
+        for (int i = 0; i < 4; ++i) {
+            int w = i == 0 ? 110 : i == 1 ? 104 : i == 2 ? 90 : 100;
             place(hOptPill[i], x, y, w, 30);
             x += w + 8;
         }
@@ -284,12 +285,25 @@ void layout(int w, int h) {
     y = top;
     place(hLblKeys, L, y, CW, 18);
     y += 30;
-    for (int i = 0; i < HK_COUNT; ++i) {  // campaign + layout keys in one column, steps keys next to the first two
-        bool steps = i >= HK_STEP_DONE;
-        int x = steps ? L + 320 : L, ky = y + (steps ? i - HK_STEP_DONE : i) * (rh + 6);
-        place(hKeyLbl[i], x, ky + 6, 130, 20);
-        place(hKeyBtn[i], x + 140, ky, 140, rh);
-        if (i == HK_LAYOUT) place(hLayCropChk, L + 300, ky + 3, 460, 26);
+    {  // Campaign (timer) and Layout in the first column, Steps in the second
+        const int colY = y;
+        for (int i = 0; i < HK_COUNT; ++i) {
+            int grp = i < HK_LAYOUT ? 0 : i < HK_STEP_DONE ? 1 : 2;
+            int x = grp == 2 ? L + 460 : L;
+            if (i == 0 || i == HK_LAYOUT || i == HK_STEP_DONE) {
+                if (i == HK_STEP_DONE) y = colY;
+                else if (i) y += 12;
+                place(hKeyGroupLbl[grp], x, y, 200, 18);
+                y += 24;
+            }
+            place(hKeyLbl[i], x, y + 6, 130, 20);
+            place(hKeyBtn[i], x + 140, y, 140, rh);
+            y += rh + 6;
+            if (i == HK_LAYOUT_NEXT) {  // the screenshot's option under its keys
+                place(hLayCropChk, x, y, 540, 26);
+                y += 30;
+            }
+        }
     }
     // Theme
     y = top;
@@ -298,6 +312,11 @@ void layout(int w, int h) {
     y += 26;
     place(hThemeSel, L, y, 240, rh);
     place(hUpdInfo, L + 280, y + 6, CW - 280, 20);
+    // Imports
+    y = top;
+    place(hLblImports, L, y, CW, 18);
+    y += 26;
+    place(hImportIcons, L, y, 160, rh);
     // about the app, at the bottom whatever pill
     y = B - (7 * 20 + 2 * pad);
     card(PG_OPTIONS, L, y, CW, 7 * 20 + 2 * pad);
@@ -401,6 +420,7 @@ void createControls() {
     hReload = btn(L"Load / Reload", ID_RELOAD, PG_OPTIONS, Btn::Accent);
     hOnTop = btn(L"Always on top", ID_ONTOP, PG_OPTIONS, Btn::Check);
     hCloseChk = btn(L"Start hidden in tray", ID_CLOSE_CHK, PG_OPTIONS, Btn::Check);
+    hOpenData = btn(L"Open data folder", ID_OPEN_DATA, PG_OPTIONS, Btn::Normal);
     hExitBtn = btn(L"Exit app", ID_EXIT, PG_OPTIONS, Btn::Danger);
     hLblOverlay =
         label(L"OVERLAYS   \u00b7   shown only while Path of Exile 2 is open", ID_LBL_OVERLAY, fSection, PG_OPTIONS);
@@ -468,8 +488,9 @@ void createControls() {
     hLayCropChk =
         btn(L"Select the area (snipping tool) instead of the whole game window", ID_LAY_CROP, PG_OPTIONS, Btn::Check);
     {
-        const wchar_t* names[HK_COUNT] = {L"Stop",         L"Pause / resume", L"Start new run", L"Layout screenshot",
-                                          L"Complete step", L"Undo step",      L"All steps (hold)"};
+        const wchar_t* names[HK_COUNT] = {L"Stop",          L"Pause / resume",  L"Start new run",
+                                          L"Screenshot",    L"Previous layout", L"Next layout",
+                                          L"Complete step", L"Undo step",       L"All steps (hold)"};
         for (int i = 0; i < HK_COUNT; ++i) {
             hKeyLbl[i] = label(names[i], ID_KEY_LBL0 + i, fNormal, PG_OPTIONS);
             hKeyBtn[i] = btn(hotkeyName(i).c_str(), ID_KEY_BTN0 + i, PG_OPTIONS, Btn::Normal);
@@ -502,17 +523,41 @@ void createControls() {
     hCmpBestChk = btn(L"Time Comparison AddOn", ID_OV_COMPARE, PG_OPTIONS, Btn::Check);
     gOvCompare = GetPrivateProfileIntW(L"MapTimerOverlay", L"CompareBest", 0, iniPath().c_str()) != 0;
     {
-        const wchar_t* pills[3] = {L"Overlays", L"Hotkeys", L"Theme"};
-        for (int i = 0; i < 3; ++i) hOptPill[i] = btn(pills[i], ID_OPT_PILL0 + i, PG_OPTIONS, Btn::Pill);
+        const wchar_t* pills[4] = {L"Overlays", L"Hotkeys", L"Theme", L"Imports"};
+        for (int i = 0; i < 4; ++i) hOptPill[i] = btn(pills[i], ID_OPT_PILL0 + i, PG_OPTIONS, Btn::Pill);
+        hLblImports = label(L"IMPORTS", ID_LBL_IMPORTS, fSection, PG_OPTIONS);
+        hImportIcons = btn(L"Import icons...", ID_IMPORT_ICONS, PG_OPTIONS, Btn::Normal);
+        // what it does shows when hovering the button
+        SetWindowSubclass(
+            hImportIcons,
+            [](HWND h, UINT msg, WPARAM wp, LPARAM lp, UINT_PTR, DWORD_PTR) -> LRESULT {
+                if (msg == WM_MOUSEMOVE) {
+                    TRACKMOUSEEVENT tme = {sizeof tme, TME_LEAVE, h, 0};
+                    TrackMouseEvent(&tme);
+                    showListTip(L"import-icons", L"Import icons",
+                                {{L"A few pictures or a whole folder", L""},
+                                 {L".dds, .png, .jpg, .bmp, .gif", L""},
+                                 {L"Copied into AppData\\Poe2MapStat\\icons", L""},
+                                 {L"Game folders keep their path from Art\\ on,", L""},
+                                 {L"so [Art/...dds] in the steps finds them", L""}});
+                } else if (msg == WM_MOUSELEAVE || msg == WM_LBUTTONDOWN) {
+                    hideTip();
+                }
+                return DefSubclassProc(h, msg, wp, lp);
+            },
+            1, 0);
+        for (HWND h : {hLblImports, hImportIcons}) gOptGroup[h] = 3;
         for (HWND h : {hLblOverlay, hOvGeneralLbl, hAlphaLbl, hAlphaSlider, hAlphaVal, hClickChk, hCaptureChk, hOvEachLbl,
                        hOverlayChk, hRecLbl, hRecMinus, hRecVal, hRecPlus, hCmdChk, hGraphChk, hGraphOnlyChk, hStepsChk,
                        hStepsLbl, hStepsMinus, hStepsVal, hStepsPlus, hNotesChk, hExpOvChk, hCmpBestChk})
             gOptGroup[h] = 0;
         gOptGroup[hLblKeys] = 1;
+        const wchar_t* groups[3] = {L"Campaign", L"Layout", L"Steps"};
+        for (int i = 0; i < 3; ++i) gOptGroup[hKeyGroupLbl[i] = label(groups[i], ID_LBL_KEYS, fBold, PG_OPTIONS)] = 1;
         gOptGroup[hLayCropChk] = 1;
         for (int i = 0; i < HK_COUNT; ++i) gOptGroup[hKeyLbl[i]] = gOptGroup[hKeyBtn[i]] = 1;
         for (HWND h : {hLblTheme, hThemeSel, hLblUpd, hUpdInfo}) gOptGroup[h] = 2;
-        gOptPill = std::clamp((int)GetPrivateProfileIntW(L"main", L"OptionsPill", 0, iniPath().c_str()), 0, 2);
+        gOptPill = std::clamp((int)GetPrivateProfileIntW(L"main", L"OptionsPill", 0, iniPath().c_str()), 0, 3);
     }
 
     for (HWND lv : {hHist, hSumList, hCmpList, hCmpActList, hExpList}) {

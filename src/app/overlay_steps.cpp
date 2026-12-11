@@ -17,14 +17,43 @@ const wchar_t* kSec = L"StepsOverlay";
 const int kPad = 8;
 const int kArrowW = 12;  // a gutter right of the steps for the "more steps" arrow
 
+// A line's picture ("[path] text"): drawn in a square box left of the text, centred on its first line.
+struct LineIcon {
+    const StepIcon* ic = nullptr;
+    int box = 0, lineH = 0;
+};
+const int kIconGap = 5;
+
 struct Row {
     int step;
     RECT text;
     std::vector<RECT> sub;  // its details, smaller and further in
+    LineIcon icon;
+    std::vector<LineIcon> subIcon;
 };
 std::vector<Row> gRows;  // from the last layout
 std::vector<steps::Note> gNotes;
 std::vector<RECT> gNoteRects;
+std::vector<LineIcon> gNoteIcons;
+
+// The picture of a line in a font of height h
+LineIcon lineIcon(const std::string& path, int h) {
+    LineIcon li;
+    if (path.empty()) return li;
+    li.box = h * 3 / 2, li.lineH = h;  // half again the text height: big enough to make out
+    li.ic = stepIcon(path, li.box);
+    if (!li.ic) li.box = 0;
+    return li;
+}
+int iconSpace(const LineIcon& li) { return li.ic ? li.box + kIconGap : 0; }
+int iconPad(const LineIcon& li) { return li.ic ? (li.box - li.lineH + 1) / 2 : 0; }  // room for the taller picture
+
+void drawLineIcon(HDC dc, const LineIcon& li, const RECT& text, int alpha = 255) {
+    if (!li.ic) return;
+    int x = text.left - kIconGap - li.box + (li.box - li.ic->w) / 2;
+    int y = text.top + (li.lineH - li.ic->h) / 2;
+    drawStepIcon(dc, li.ic, x, y, alpha);
+}
 int gSepY = -1;  // the line between steps and notes
 bool gExpand = false;  // the expand hotkey is held: every step of the zone, the window as tall as they need
 // Every line (step, detail, note) can be copied: hovered it is underlined, a click copies it (with click-through on:
@@ -69,7 +98,7 @@ void copyLine(HWND h, int i) {
     InvalidateRect(h, nullptr, FALSE);
 }
 
-int gMinH = 0;   // header, first step, notes footer: the window is never smaller, so all three always show in full
+int gMinH = 0;  // header, first step, notes footer: the window is never smaller, so all three always show in full
 
 HFONT rowFont() { return fOvSmall ? fOvSmall : fNormal; }
 HFONT headFont() { return fOvSmall ? fOvSmall : fBold; }
@@ -92,6 +121,7 @@ RECT measure(HDC dc, const std::wstring& t, int x, int y, int right, int minH) {
 int layoutRows(HDC dc, int width) {
     gRows.clear();
     gNoteRects.clear();
+    gNoteIcons.clear();
     gSepY = -1;
     auto list = stepsCurrent(nullptr);
     auto show = gExpand ? list : steps::shown(stepsAll(), list, stepsProgress().done, gStepsShown);
@@ -109,14 +139,19 @@ int layoutRows(HDC dc, int width) {
     const int right = width - kPad - kArrowW;
     for (int i : show) {
         const steps::Step& st = stepsAll()[i];
-        Row row{i, {}, {}};
+        Row row{i, {}, {}, {}, {}};
         SelectObject(dc, rowFont());
-        row.text = measure(dc, W(st.text), kPad, y, right, tm.tmHeight);
-        y = row.text.bottom;
+        row.icon = lineIcon(st.icon, tm.tmHeight);
+        y += iconPad(row.icon);
+        row.text = measure(dc, W(st.text), kPad + iconSpace(row.icon), y, right, tm.tmHeight);
+        y = row.text.bottom + iconPad(row.icon);
         SelectObject(dc, subFont());
-        for (const std::string& n : st.sub) {
-            row.sub.push_back(measure(dc, W(n), kPad + kSubIndent, y + 1, right, sm.tmHeight));
-            y = row.sub.back().bottom;
+        for (size_t k = 0; k < st.sub.size(); ++k) {
+            LineIcon li = lineIcon(k < st.subIcon.size() ? st.subIcon[k] : "", sm.tmHeight);
+            y += iconPad(li);
+            row.sub.push_back(measure(dc, W(st.sub[k]), kPad + kSubIndent + iconSpace(li), y + 1, right, sm.tmHeight));
+            y = row.sub.back().bottom + iconPad(li);
+            row.subIcon.push_back(li);
         }
         gRows.push_back(std::move(row));
         y += 4;
@@ -128,16 +163,24 @@ int layoutRows(HDC dc, int width) {
         y += 7;
         for (const steps::Note& n : gNotes) {
             SelectObject(dc, n.sub ? subFont() : rowFont());
-            int x = kPad + (n.sub ? kSubIndent : 0);
-            gNoteRects.push_back(measure(dc, W(n.text), x, y + (n.sub ? 1 : 0), right + kArrowW, n.sub ? sm.tmHeight : tm.tmHeight));
-            y = gNoteRects.back().bottom + (n.sub ? 0 : 2);
+            int lh = n.sub ? sm.tmHeight : tm.tmHeight;
+            LineIcon li = lineIcon(n.icon, lh);
+            y += iconPad(li);
+            int x = kPad + (n.sub ? kSubIndent : 0) + iconSpace(li);
+            gNoteRects.push_back(measure(dc, W(n.text), x, y + (n.sub ? 1 : 0), right + kArrowW, lh));
+            gNoteIcons.push_back(li);
+            y = gNoteRects.back().bottom + (n.sub ? 0 : 2) + iconPad(li);
         }
         y += 4;
     }
     int h = y + kPad - 4;
     // the first step (with its details) or the "no steps" line always fits
-    int firstH = gRows.empty() ? tm.tmHeight + 4
-                               : (gRows[0].sub.empty() ? gRows[0].text.bottom : gRows[0].sub.back().bottom) - headH + 4;
+    int firstH = tm.tmHeight + 4;
+    if (!gRows.empty()) {
+        const Row& r = gRows[0];
+        int bottom = r.sub.empty() ? r.text.bottom + iconPad(r.icon) : r.sub.back().bottom + iconPad(r.subIcon.back());
+        firstH = bottom - headH + 4;
+    }
     gMinH = headH + firstH + (footTop >= 0 ? h - footTop : kPad);
     return h;
 }
@@ -203,7 +246,9 @@ void paint(HDC dc, RECT rc) {
         COLORREF c = on ? C::Green : C::Fg;
         if (st.optional) c = mix(c, C::Darkest, 55);  // optional: a shade down
         draw(rowFont(), c, st.text, r.text);
+        drawLineIcon(dc, r.icon, r.text, st.optional ? 120 : 255);
         for (size_t k = 0; k < r.sub.size() && k < st.sub.size() && r.sub[k].bottom <= limit; ++k) {
+            if (k < r.subIcon.size()) drawLineIcon(dc, r.subIcon[k], r.sub[k], st.optional ? 120 : 255);
             // "Reward..." lines in a muted gold, the rest in the comment colour
             bool reward = steps::lower(st.sub[k].substr(0, 6)) == "reward";
             COLORREF c = reward ? mix(mix(C::Yellow, C::Orange, 60), C::Darkest, 72) : C::Comment;
@@ -216,7 +261,10 @@ void paint(HDC dc, RECT rc) {
         bool more = false;
         bool after = false;
         for (int i : list) {
-            if (after && !stepsProgress().isDone(stepsAll()[i])) { more = true; break; }
+            if (after && !stepsProgress().isDone(stepsAll()[i])) {
+                more = true;
+                break;
+            }
             if (i == lastDrawn->step) after = true;
         }
         if (more) {
@@ -244,8 +292,11 @@ void paint(HDC dc, RECT rc) {
         DeleteObject(pen);
     }
     for (size_t k = 0; k < gNotes.size() && k < gNoteRects.size(); ++k)
-        if (gNoteRects[k].top >= gSepY + 2 && gSepY >= headBottom)
-            draw(gNotes[k].sub ? subFont() : rowFont(), gNotes[k].sub ? C::Comment : C::Fg, gNotes[k].text, gNoteRects[k]);
+        if (gNoteRects[k].top >= gSepY + 2 && gSepY >= headBottom) {
+            draw(gNotes[k].sub ? subFont() : rowFont(), gNotes[k].sub ? C::Comment : C::Fg, gNotes[k].text,
+                 gNoteRects[k]);
+            if (k < gNoteIcons.size()) drawLineIcon(dc, gNoteIcons[k], gNoteRects[k]);
+        }
 }
 
 // The window is as tall as its rows, or as tall as dragged (top / bottom edge; "H" in its settings, 0 = fit the
@@ -271,9 +322,21 @@ void fitHeight() {
     if (h != rc.bottom) SetWindowPos(hStepsOv, nullptr, 0, 0, rc.right, h, SWP_NOMOVE | SWP_NOZORDER | SWP_NOACTIVATE);
 }
 
-// Double-click: the app on the Steps tab. With click-through on, Alt is held for the click; the app opens once it
-// is let go (an Alt let go over the app would open its window menu).
-void openSteps() {
+// The step at a point of the window (its line or details, the whole width), else the first one shown; -1 = none.
+int stepAt(POINT pt) {
+    int step = gRows.empty() ? -1 : gRows[0].step;
+    for (const Row& r : gRows) {
+        RECT box = r.text;
+        if (!r.sub.empty()) box.bottom = r.sub.back().bottom;
+        box.left = 0, box.right = 1 << 16;
+        if (PtInRect(&box, pt)) step = r.step;
+    }
+    return step;
+}
+
+// Double-click: the app on the Steps tab, the editor on that step. With click-through on, Alt is held for the click;
+// the app opens once it is let go (an Alt let go over the app would open its window menu).
+void openSteps(int step) {
     for (ULONGLONG t0 = GetTickCount64(); (GetAsyncKeyState(VK_MENU) & 0x8000) && GetTickCount64() - t0 < 5000;) {
         MSG msg;
         while (PeekMessageW(&msg, nullptr, 0, 0, PM_REMOVE)) {
@@ -285,6 +348,7 @@ void openSteps() {
     }
     showMain();
     showPage(PG_STEPS);
+    stepsShowStep(step);  // the editor on that step
 }
 
 void savePos() {
@@ -339,8 +403,10 @@ LRESULT CALLBACK StepsProc(HWND h, UINT msg, WPARAM wp, LPARAM lp) {
             }
             return 0;
         case WM_LBUTTONDOWN:
-        case WM_LBUTTONDBLCLK:
             copyLine(h, hitAt({(short)LOWORD(lp), (short)HIWORD(lp)}));
+            return 0;
+        case WM_LBUTTONDBLCLK:
+            openSteps(stepAt({(short)LOWORD(lp), (short)HIWORD(lp)}));
             return 0;
         case WM_TIMER:
             if (wp == kCopiedTimer) {
@@ -363,9 +429,12 @@ LRESULT CALLBACK StepsProc(HWND h, UINT msg, WPARAM wp, LPARAM lp) {
         case WM_NCCALCSIZE:
             if (wp) return 0;
             break;
-        case WM_NCLBUTTONDBLCLK:
-            openSteps();
+        case WM_NCLBUTTONDBLCLK: {
+            POINT pt = {(short)LOWORD(lp), (short)HIWORD(lp)};
+            ScreenToClient(h, &pt);
+            openSteps(stepAt(pt));
             return 0;
+        }
         case WM_NCRBUTTONDOWN:
             return 0;
         case WM_NCRBUTTONUP:
@@ -474,9 +543,9 @@ void showStepsOverlay(bool on) {
         int x = saved ? ini(L"X", 40) : pos.left, y = saved ? ini(L"Y", 200) : pos.top;
         int w = saved ? ini(L"W", 360) : pos.right - pos.left;
         gFixedH = std::max(0, ini(L"H", 0));
-        hStepsOv = CreateWindowExW(WS_EX_TOOLWINDOW | WS_EX_LAYERED | WS_EX_NOACTIVATE,
-                                   wc.lpszClassName, L"StepsOverlay", WS_POPUP | WS_THICKFRAME, x, y, w, 100, nullptr,
-                                   nullptr, wc.hInstance, nullptr);
+        hStepsOv =
+            CreateWindowExW(WS_EX_TOOLWINDOW | WS_EX_LAYERED | WS_EX_NOACTIVATE, wc.lpszClassName, L"StepsOverlay",
+                            WS_POPUP | WS_THICKFRAME, x, y, w, 100, nullptr, nullptr, wc.hInstance, nullptr);
         SetLayeredWindowAttributes(hStepsOv, 0, overlayAlpha(), LWA_ALPHA);
         hideFromCapture(hStepsOv);
         fitHeight();

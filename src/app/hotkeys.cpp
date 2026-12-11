@@ -15,6 +15,8 @@ HotKey gKeys[HK_COUNT] = {
     {L"CampaignPause", 0, 0},
     {L"CampaignStart", 0, 0},
     {L"LayoutScreenshot", 0, 0},
+    {L"LayoutPrevious", 0, 0},
+    {L"LayoutNext", 0, 0},
     {L"StepComplete", 0, 0},
     {L"StepUndo", 0, 0},
     {L"StepExpand", 0, 0},
